@@ -911,7 +911,7 @@ document.addEventListener('click', e => {
       const d = day(k);
       if (d.tasks.length >= maxTasks(d)) return;
       d.tasks.push({ t: '', done: false }); save(); rerenderDay(k);
-      [...document.querySelectorAll(`.day[data-day="${k}"] .task input[type=text]`)].at(-1)?.focus();
+      [...document.querySelectorAll(`.day[data-day="${k}"] .task textarea`)].at(-1)?.focus();
       break;
     }
     case 'del-task': day(k).tasks.splice(i, 1); save(); rerenderDay(k); break;
