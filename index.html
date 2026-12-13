@@ -2,7 +2,15 @@
 <html lang="ru" data-mode="auto">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#2f6f5e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Life OS">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Personal Life OS</title>
 <style>
   :root {
@@ -58,6 +66,7 @@
     font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Georgian", "PingFang SC", "Microsoft YaHei", sans-serif; }
   .wrap { max-width: 1360px; margin: 0 auto; padding: 32px 28px 64px; }
   @media (max-width: 600px) { .wrap { padding: 20px 14px 48px; } }
+  .wrap { padding-top: max(32px, env(safe-area-inset-top)); }
   header { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 28px; }
   h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
   h1 small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
@@ -88,7 +97,7 @@
   .user-chip { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 14px; }
   .avatar { width: 28px; height: 28px; border-radius: 50%; display: inline-grid; place-items: center; flex: none;
     background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 13px; }
-  .pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 10; width: 300px; background: var(--card);
+  .pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 10; width: 310px; max-height: calc(100vh - 90px); overflow: auto; background: var(--card);
     border: 1px solid var(--line); border-radius: var(--radius); padding: 6px 16px 16px; box-shadow: 0 12px 32px rgb(0 0 0 / .14); }
   .settings select { width: 100%; }
   .swatches { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -156,7 +165,16 @@
   .sec .label { margin-top: 0; margin-bottom: 8px; }
   .day .row + .row { margin-top: 6px; }
   .day-focus { font-size: 16px; font-weight: 600; }
-  .event input[type=time] { width: 96px; flex: none; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .event + .event { margin-top: 10px; }
+  .event input[type=time] { width: 92px; flex: none; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .event .dash { color: var(--muted); }
+  .sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .sec-head .label { margin: 0; }
+  .nrow { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 14px; }
+  .nrow input[type=time] { width: 96px; margin-left: auto; border: 1px solid var(--line); }
+  .ok { color: var(--accent); font-weight: 600; font-size: 14px; }
+  .settings .hint { font-size: 12.5px; }
+  .settings .primary { width: 100%; }
   button.add { margin-top: 6px; padding-left: 4px; }
   .energy { display: flex; flex-wrap: wrap; gap: 6px; }
   .energy button { border-radius: 999px; padding: 4px 11px; font-size: 13px; }
@@ -214,6 +232,7 @@ const I18N = {
     localNote: 'Профили и пароли хранятся только в этом браузере. Это защита от случайного доступа, а не облачный аккаунт.',
     settings: 'Настройки', language: 'Язык', color: 'Цвет', mode: 'Режим', modes: ['Авто', 'Светлый', 'Тёмный'],
     schedule: "Расписание", addEvent: "+ событие", eventPh: "Занятия, дорога, встреча…", energy: "Самочувствие", energyLevels: ["Устал", "Так себе", "Нормально", "Отлично"], notes: "Заметки", notesPh: "Мысли, идеи, что узнал сегодня…", lightSuggest: "Устал? Можно включить «лёгкий день».",
+    notifications: "Уведомления", notifEnable: "Включить уведомления", notifOn: "Уведомления включены", notifOff: "Выключить", notifTest: "Проверить", notifTestBody: "Уведомления работают ✓", notifDenied: "Уведомления запрещены. Разреши их в настройках браузера или телефона.", notifUnsupported: "Этот браузер не поддерживает уведомления. На iPhone сначала добавь сайт на экран «Домой» и открой его оттуда.", remindBefore: "Напоминать о начале", atStart: "в момент начала", minBefore: "за {n} мин", morningRem: "Утренний план", eveningRem: "Вечерний отчёт", morningBody: "Пора составить план на день: фокус и до трёх задач.", eveningBody: "Как прошёл день? Заполни вечерний отчёт.", startsIn: "Через {n} мин", startsNow: "Начинается сейчас", endsNow: "Время закончить", notifNote: "Напоминания приходят, пока приложение открыто или недавно свёрнуто. Для надёжных напоминаний добавь события в календарь телефона кнопкой 📅.", toCalendar: "Добавить события дня в календарь", noTimedEvents: "В этот день нет событий со временем.", install: "На телефон", installBtn: "Установить приложение", installIOS: "iPhone: открой сайт в Safari → «Поделиться» → «На экран „Домой“».", installAndroid: "Android: меню Chrome ⋮ → «Установить приложение» или «Добавить на главный экран».", startT: "Начало", endT: "Конец", installed: "Приложение установлено ✓",
     themes: ['Лес', 'Океан', 'Лаванда', 'Закат', 'Роза', 'Песок', 'Графит', 'Неон'] },
   en: { langName: 'English', locale: 'en-GB',
     appTitle: 'Weekly Planner', prev: 'Previous week', next: 'Next week', thisWeek: 'This week',
@@ -236,6 +255,7 @@ const I18N = {
     localNote: 'Profiles and passwords are stored only in this browser. This guards against casual access; it is not a cloud account.',
     settings: 'Settings', language: 'Language', color: 'Color', mode: 'Mode', modes: ['Auto', 'Light', 'Dark'],
     schedule: "Schedule", addEvent: "+ event", eventPh: "Class, commute, meeting…", energy: "Energy", energyLevels: ["Tired", "So-so", "Okay", "Great"], notes: "Notes", notesPh: "Thoughts, ideas, what you learned today…", lightSuggest: "Feeling tired? You can switch on “light day”.",
+    notifications: "Notifications", notifEnable: "Turn on notifications", notifOn: "Notifications are on", notifOff: "Turn off", notifTest: "Test", notifTestBody: "Notifications work ✓", notifDenied: "Notifications are blocked. Allow them in your browser or phone settings.", notifUnsupported: "This browser doesn't support notifications. On iPhone, add the site to the Home Screen first and open it from there.", remindBefore: "Remind before start", atStart: "at start time", minBefore: "{n} min before", morningRem: "Morning plan", eveningRem: "Evening review", morningBody: "Time to plan the day: one focus and up to three tasks.", eveningBody: "How did the day go? Fill in the evening review.", startsIn: "In {n} min", startsNow: "Starting now", endsNow: "Time to finish", notifNote: "Reminders arrive while the app is open or recently in the background. For reliable reminders, add events to your phone calendar with the 📅 button.", toCalendar: "Add this day's events to calendar", noTimedEvents: "No events with a time on this day.", install: "On your phone", installBtn: "Install app", installIOS: "iPhone: open the site in Safari → Share → “Add to Home Screen”.", installAndroid: "Android: Chrome menu ⋮ → “Install app” or “Add to Home screen”.", startT: "Start", endT: "End", installed: "App installed ✓",
     themes: ['Forest', 'Ocean', 'Lavender', 'Sunset', 'Rose', 'Sand', 'Graphite', 'Neon'] },
   fr: { langName: 'Français', locale: 'fr-FR',
     appTitle: 'Agenda de la semaine', prev: 'Semaine précédente', next: 'Semaine suivante', thisWeek: 'Cette semaine',
@@ -258,6 +278,7 @@ const I18N = {
     localNote: 'Les profils et mots de passe sont stockés uniquement dans ce navigateur. C’est une protection contre un accès fortuit, pas un compte en ligne.',
     settings: 'Réglages', language: 'Langue', color: 'Couleur', mode: 'Mode', modes: ['Auto', 'Clair', 'Sombre'],
     schedule: "Horaire", addEvent: "+ événement", eventPh: "Cours, trajet, rendez-vous…", energy: "Énergie", energyLevels: ["Fatigué", "Bof", "Correct", "Super"], notes: "Notes", notesPh: "Pensées, idées, ce que tu as appris aujourd’hui…", lightSuggest: "Fatigué ? Tu peux activer « journée légère ».",
+    notifications: "Notifications", notifEnable: "Activer les notifications", notifOn: "Notifications activées", notifOff: "Désactiver", notifTest: "Tester", notifTestBody: "Les notifications fonctionnent ✓", notifDenied: "Les notifications sont bloquées. Autorise-les dans les réglages du navigateur ou du téléphone.", notifUnsupported: "Ce navigateur ne gère pas les notifications. Sur iPhone, ajoute d’abord le site à l’écran d’accueil et ouvre-le depuis là.", remindBefore: "Rappel avant le début", atStart: "au début", minBefore: "{n} min avant", morningRem: "Plan du matin", eveningRem: "Bilan du soir", morningBody: "C’est l’heure de planifier la journée : un objectif et jusqu’à trois tâches.", eveningBody: "Comment s’est passée la journée ? Remplis le bilan du soir.", startsIn: "Dans {n} min", startsNow: "Ça commence", endsNow: "C’est l’heure de finir", notifNote: "Les rappels arrivent tant que l’appli est ouverte ou récemment en arrière-plan. Pour des rappels fiables, ajoute les événements au calendrier du téléphone avec le bouton 📅.", toCalendar: "Ajouter les événements du jour au calendrier", noTimedEvents: "Aucun événement avec horaire ce jour-là.", install: "Sur le téléphone", installBtn: "Installer l’appli", installIOS: "iPhone : ouvre le site dans Safari → Partager → « Sur l’écran d’accueil ».", installAndroid: "Android : menu Chrome ⋮ → « Installer l’application » ou « Ajouter à l’écran d’accueil ».", startT: "Début", endT: "Fin", installed: "Appli installée ✓",
     themes: ['Forêt', 'Océan', 'Lavande', 'Couchant', 'Rose', 'Sable', 'Graphite', 'Néon'] },
   de: { langName: 'Deutsch', locale: 'de-DE',
     appTitle: 'Wochenplaner', prev: 'Vorherige Woche', next: 'Nächste Woche', thisWeek: 'Diese Woche',
@@ -280,6 +301,7 @@ const I18N = {
     localNote: 'Profile und Passwörter werden nur in diesem Browser gespeichert. Das schützt vor zufälligem Zugriff, ist aber kein Online-Konto.',
     settings: 'Einstellungen', language: 'Sprache', color: 'Farbe', mode: 'Modus', modes: ['Auto', 'Hell', 'Dunkel'],
     schedule: "Zeitplan", addEvent: "+ Termin", eventPh: "Kurs, Weg, Treffen…", energy: "Energie", energyLevels: ["Müde", "Geht so", "Okay", "Super"], notes: "Notizen", notesPh: "Gedanken, Ideen, was du heute gelernt hast…", lightSuggest: "Müde? Du kannst „leichter Tag“ einschalten.",
+    notifications: "Benachrichtigungen", notifEnable: "Benachrichtigungen einschalten", notifOn: "Benachrichtigungen sind an", notifOff: "Ausschalten", notifTest: "Testen", notifTestBody: "Benachrichtigungen funktionieren ✓", notifDenied: "Benachrichtigungen sind blockiert. Erlaube sie in den Browser- oder Telefoneinstellungen.", notifUnsupported: "Dieser Browser unterstützt keine Benachrichtigungen. Auf dem iPhone die Seite zuerst zum Home-Bildschirm hinzufügen und von dort öffnen.", remindBefore: "Vor Beginn erinnern", atStart: "zum Beginn", minBefore: "{n} Min. vorher", morningRem: "Morgenplan", eveningRem: "Abendrückblick", morningBody: "Zeit, den Tag zu planen: ein Fokus und bis zu drei Aufgaben.", eveningBody: "Wie war der Tag? Fülle den Abendrückblick aus.", startsIn: "In {n} Min.", startsNow: "Beginnt jetzt", endsNow: "Zeit zum Abschließen", notifNote: "Erinnerungen kommen, solange die App offen oder kürzlich im Hintergrund ist. Für zuverlässige Erinnerungen Termine mit 📅 in den Telefonkalender übernehmen.", toCalendar: "Termine des Tages in den Kalender", noTimedEvents: "An diesem Tag gibt es keine Termine mit Uhrzeit.", install: "Aufs Telefon", installBtn: "App installieren", installIOS: "iPhone: Seite in Safari öffnen → Teilen → „Zum Home-Bildschirm“.", installAndroid: "Android: Chrome-Menü ⋮ → „App installieren“ oder „Zum Startbildschirm hinzufügen“.", startT: "Beginn", endT: "Ende", installed: "App installiert ✓",
     themes: ['Wald', 'Ozean', 'Lavendel', 'Abendrot', 'Rose', 'Sand', 'Graphit', 'Neon'] },
   ka: { langName: 'ქართული', locale: 'ka-GE',
     // some browsers ship without Georgian date names, so they are spelled out here
@@ -306,6 +328,7 @@ const I18N = {
     localNote: 'პროფილები და პაროლები ინახება მხოლოდ ამ ბრაუზერში. ეს იცავს შემთხვევითი წვდომისგან, მაგრამ ღრუბლოვანი ანგარიში არ არის.',
     settings: 'პარამეტრები', language: 'ენა', color: 'ფერი', mode: 'რეჟიმი', modes: ['ავტო', 'ნათელი', 'მუქი'],
     schedule: "განრიგი", addEvent: "+ მოვლენა", eventPh: "ლექცია, გზა, შეხვედრა…", energy: "ენერგია", energyLevels: ["დაღლილი", "ასე რა", "ნორმალურად", "შესანიშნავად"], notes: "შენიშვნები", notesPh: "ფიქრები, იდეები, რა ისწავლე დღეს…", lightSuggest: "დაღლილი ხარ? შეგიძლია ჩართო „მსუბუქი დღე“.",
+    notifications: "შეტყობინებები", notifEnable: "შეტყობინებების ჩართვა", notifOn: "შეტყობინებები ჩართულია", notifOff: "გამორთვა", notifTest: "შემოწმება", notifTestBody: "შეტყობინებები მუშაობს ✓", notifDenied: "შეტყობინებები დაბლოკილია. დაუშვი ისინი ბრაუზერის ან ტელეფონის პარამეტრებში.", notifUnsupported: "ეს ბრაუზერი შეტყობინებებს არ უჭერს მხარს. iPhone-ზე ჯერ დაამატე საიტი მთავარ ეკრანზე და იქიდან გახსენი.", remindBefore: "შეხსენება დაწყებამდე", atStart: "დაწყებისას", minBefore: "{n} წთ-ით ადრე", morningRem: "დილის გეგმა", eveningRem: "საღამოს ანგარიში", morningBody: "დროა დღის დაგეგმვის: ერთი ფოკუსი და სამამდე დავალება.", eveningBody: "როგორ ჩაიარა დღემ? შეავსე საღამოს ანგარიში.", startsIn: "{n} წთ-ში", startsNow: "ახლა იწყება", endsNow: "დასრულების დროა", notifNote: "შეხსენებები მოდის, სანამ აპი ღიაა ან ახლახან ჩაიკეცა. საიმედო შეხსენებისთვის დაამატე მოვლენები ტელეფონის კალენდარში 📅 ღილაკით.", toCalendar: "დღის მოვლენების კალენდარში დამატება", noTimedEvents: "ამ დღეს დროიანი მოვლენები არ არის.", install: "ტელეფონზე", installBtn: "აპის დაყენება", installIOS: "iPhone: გახსენი საიტი Safari-ში → „გაზიარება“ → „მთავარ ეკრანზე დამატება“.", installAndroid: "Android: Chrome-ის მენიუ ⋮ → „აპის დაყენება“ ან „მთავარ ეკრანზე დამატება“.", startT: "დაწყება", endT: "დასრულება", installed: "აპი დაყენებულია ✓",
     themes: ['ტყე', 'ოკეანე', 'ლავანდა', 'მზის ჩასვლა', 'ვარდი', 'ქვიშა', 'გრაფიტი', 'ნეონი'] },
   tr: { langName: 'Türkçe', locale: 'tr-TR',
     appTitle: 'Haftalık Planlayıcı', prev: 'Önceki hafta', next: 'Sonraki hafta', thisWeek: 'Bu hafta',
@@ -328,6 +351,7 @@ const I18N = {
     localNote: 'Profiller ve şifreler yalnızca bu tarayıcıda saklanır. Bu, rastgele erişime karşı bir korumadır; çevrimiçi hesap değildir.',
     settings: 'Ayarlar', language: 'Dil', color: 'Renk', mode: 'Mod', modes: ['Otomatik', 'Açık', 'Koyu'],
     schedule: "Program", addEvent: "+ etkinlik", eventPh: "Ders, yol, toplantı…", energy: "Enerji", energyLevels: ["Yorgun", "İdare eder", "İyi", "Harika"], notes: "Notlar", notesPh: "Düşünceler, fikirler, bugün öğrendiklerin…", lightSuggest: "Yorgun musun? “Hafif gün”ü açabilirsin.",
+    notifications: "Bildirimler", notifEnable: "Bildirimleri aç", notifOn: "Bildirimler açık", notifOff: "Kapat", notifTest: "Dene", notifTestBody: "Bildirimler çalışıyor ✓", notifDenied: "Bildirimler engelli. Tarayıcı veya telefon ayarlarından izin ver.", notifUnsupported: "Bu tarayıcı bildirimleri desteklemiyor. iPhone’da önce siteyi Ana Ekrana ekle ve oradan aç.", remindBefore: "Başlamadan önce hatırlat", atStart: "başlangıçta", minBefore: "{n} dk önce", morningRem: "Sabah planı", eveningRem: "Akşam değerlendirmesi", morningBody: "Günü planlama zamanı: bir odak ve en fazla üç görev.", eveningBody: "Gün nasıl geçti? Akşam değerlendirmesini doldur.", startsIn: "{n} dk sonra", startsNow: "Şimdi başlıyor", endsNow: "Bitirme zamanı", notifNote: "Hatırlatmalar uygulama açıkken veya yeni arka plana alındığında gelir. Güvenilir hatırlatmalar için etkinlikleri 📅 düğmesiyle telefon takvimine ekle.", toCalendar: "Günün etkinliklerini takvime ekle", noTimedEvents: "Bu gün saatli etkinlik yok.", install: "Telefona", installBtn: "Uygulamayı yükle", installIOS: "iPhone: siteyi Safari’de aç → Paylaş → “Ana Ekrana Ekle”.", installAndroid: "Android: Chrome menüsü ⋮ → “Uygulamayı yükle” veya “Ana ekrana ekle”.", startT: "Başlangıç", endT: "Bitiş", installed: "Uygulama yüklendi ✓",
     themes: ['Orman', 'Okyanus', 'Lavanta', 'Gün batımı', 'Gül', 'Kum', 'Grafit', 'Neon'] },
   zh: { langName: '中文', locale: 'zh-CN',
     appTitle: '周计划', prev: '上一周', next: '下一周', thisWeek: '本周',
@@ -350,6 +374,7 @@ const I18N = {
     localNote: '个人资料和密码只保存在此浏览器中。这只能防止他人随意查看，并不是云端账户。',
     settings: '设置', language: '语言', color: '颜色', mode: '模式', modes: ['自动', '浅色', '深色'],
     schedule: "日程", addEvent: "+ 日程", eventPh: "上课、路程、会议……", energy: "状态", energyLevels: ["累", "一般", "还行", "很好"], notes: "笔记", notesPh: "想法、点子、今天学到的……", lightSuggest: "累了？可以打开“轻松日”。",
+    notifications: "通知", notifEnable: "开启通知", notifOn: "通知已开启", notifOff: "关闭", notifTest: "测试", notifTestBody: "通知正常 ✓", notifDenied: "通知已被阻止。请在浏览器或手机设置中允许。", notifUnsupported: "此浏览器不支持通知。在 iPhone 上，请先把网站添加到主屏幕，再从主屏幕打开。", remindBefore: "开始前提醒", atStart: "开始时", minBefore: "提前 {n} 分钟", morningRem: "早间计划", eveningRem: "晚间回顾", morningBody: "该规划今天了：一个重点，最多三个任务。", eveningBody: "今天过得怎么样？填写晚间回顾吧。", startsIn: "{n} 分钟后开始", startsNow: "现在开始", endsNow: "该结束了", notifNote: "只有在应用打开或刚切到后台时才会收到提醒。想要可靠的提醒，请用 📅 按钮把日程加入手机日历。", toCalendar: "把当天日程加入日历", noTimedEvents: "这一天没有带时间的日程。", install: "安装到手机", installBtn: "安装应用", installIOS: "iPhone：在 Safari 中打开网站 → 分享 → “添加到主屏幕”。", installAndroid: "Android：Chrome 菜单 ⋮ → “安装应用”或“添加到主屏幕”。", startT: "开始", endT: "结束", installed: "应用已安装 ✓",
     themes: ['森林', '海洋', '薰衣草', '日落', '玫瑰', '沙色', '石墨', '霓虹'] },
 };
 // [id, hue, saturation]
@@ -387,6 +412,7 @@ function applyPrefs() {
   root.dataset.theme = P.theme;
   root.lang = P.lang;
   document.title = `${t('appTitle')} · Personal Life OS`;
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim() || '#2f6f5e');
 }
 function setPref(k, v) {
   P[k] = v;
@@ -433,8 +459,34 @@ function settingsHTML() {
     <div class="swatches">${THEMES.map(([id, h, s], i) => `<button class="swatch ${P.theme === id ? 'on' : ''}" data-act="theme" data-id="${id}" title="${t('themes')[i]}" aria-label="${t('themes')[i]}" style="background:hsl(${h} ${s}% 45%)"></button>`).join('')}</div>
     <div class="label">${t('mode')}</div>
     <div class="seg">${MODES.map((m, i) => `<button data-act="mode" data-id="${m}" class="${P.mode === m ? 'on' : ''}">${t('modes')[i]}</button>`).join('')}</div>
+    ${me ? notifHTML() : ''}
+    ${installHTML()}
     ${me ? `<hr><button class="ghost danger" data-act="del-profile">${t('delProfile')}</button>` : ''}
   </div>`;
+}
+
+function notifHTML() {
+  const n = N();
+  let body;
+  if (!notifSupported()) body = `<p class="hint">${t('notifUnsupported')}</p>`;
+  else if (Notification.permission === 'denied') body = `<p class="hint">${t('notifDenied')}</p>`;
+  else if (!n.on || Notification.permission !== 'granted') body = `<button class="primary" data-act="notif-enable">🔔 ${t('notifEnable')}</button>`;
+  else body = `
+    <div class="ok">✓ ${t('notifOn')}</div>
+    <div class="row" style="margin-top:8px"><button data-act="notif-test">${t('notifTest')}</button><button class="ghost" data-act="notif-off">${t('notifOff')}</button></div>
+    <div class="label">${t('remindBefore')}</div>
+    <select data-npref="before">${[0, 5, 10, 15, 30].map(m => `<option value="${m}" ${+n.before === m ? 'selected' : ''}>${m ? t('minBefore', { n: m }) : t('atStart')}</option>`).join('')}</select>
+    <label class="nrow"><input type="checkbox" data-npref="morningOn" ${n.morningOn ? 'checked' : ''}> ${t('morningRem')}<input type="time" data-npref="morning" value="${n.morning}"></label>
+    <label class="nrow"><input type="checkbox" data-npref="eveningOn" ${n.eveningOn ? 'checked' : ''}> ${t('eveningRem')}<input type="time" data-npref="evening" value="${n.evening}"></label>
+    <p class="hint">${t('notifNote')}</p>`;
+  return `<hr><div class="label">🔔 ${t('notifications')}</div>${body}`;
+}
+
+function installHTML() {
+  if (isStandalone()) return `<hr><div class="label">📱 ${t('install')}</div><p class="hint">${t('installed')}</p>`;
+  return `<hr><div class="label">📱 ${t('install')}</div>
+    ${installPrompt ? `<button class="primary" data-act="install">${t('installBtn')}</button>` : ''}
+    <p class="hint">${t('installIOS')}</p><p class="hint">${t('installAndroid')}</p>`;
 }
 
 function renderAuth() {
@@ -511,6 +563,8 @@ function signIn(u, remember) {
   document.getElementById('auth').hidden = true;
   document.getElementById('app').hidden = false;
   renderApp();
+  cleanFired();
+  checkReminders();
 }
 
 function signOut() {
@@ -631,12 +685,20 @@ function dayHTML(k) {
     </section>
 
     <section class="sec">
-      <div class="label">${t('schedule')}</div>
+      <div class="sec-head">
+        <div class="label">${t('schedule')}</div>
+        ${d.events.some(x => x.time) ? `<button class="ghost" data-act="ics" data-day="${k}" title="${t('toCalendar')}" aria-label="${t('toCalendar')}">📅</button>` : ''}
+      </div>
       ${d.events.map((x, i) => `
-        <div class="row event">
-          <input type="time" data-path="${p}.events.${i}.time" value="${esc(x.time)}">
+        <div class="event">
+          <div class="row">
+            <input type="time" data-path="${p}.events.${i}.time" value="${esc(x.time)}" title="${t('startT')}" aria-label="${t('startT')}">
+            <span class="dash">–</span>
+            <input type="time" data-path="${p}.events.${i}.end" value="${esc(x.end)}" title="${t('endT')}" aria-label="${t('endT')}">
+            <span class="spacer"></span>
+            <button class="ghost" data-act="del-event" data-day="${k}" data-i="${i}" title="${t('del')}">×</button>
+          </div>
           <input type="text" data-path="${p}.events.${i}.t" value="${esc(x.t)}" placeholder="${t('eventPh')}">
-          <button class="ghost" data-act="del-event" data-day="${k}" data-i="${i}" title="${t('del')}">×</button>
         </div>`).join('')}
       <button class="ghost add" data-act="add-event" data-day="${k}">${t('addEvent')}</button>
     </section>
@@ -715,6 +777,80 @@ function setPath(path, value) {
   o[parts.at(-1)] = value;
 }
 
+// ================= phone app + reminders =================
+let installPrompt = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const rerender = () => (me ? renderApp() : renderAuth());
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; if (showSettings) rerender(); });
+window.addEventListener('appinstalled', () => { installPrompt = null; if (showSettings) rerender(); });
+
+const NDEF = { on: false, before: 10, morningOn: true, morning: '10:00', eveningOn: true, evening: '20:00' };
+const N = () => Object.assign({}, NDEF, P.notif);
+const notifSupported = () => 'Notification' in window;
+const nowBaku = () => new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
+const toMin = hm => { const [h, m] = hm.split(':').map(Number); return h * 60 + m; };
+
+async function notify(title, body, tag) {
+  const opts = { body, tag, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png' };
+  const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
+  if (reg) reg.showNotification(title, opts); else new Notification(title, opts);
+}
+
+async function enableNotif() {
+  if (!notifSupported()) { alert(t('notifUnsupported')); return; }
+  const r = await Notification.requestPermission();
+  if (r === 'granted') { setPref('notif', { ...N(), on: true }); notify('Personal Life OS', t('notifTestBody'), 'test'); }
+  else { alert(t('notifDenied')); rerender(); }
+}
+
+// Fires each reminder once, within 10 minutes after its time (Baku), while the app is running.
+function checkReminders() {
+  if (!me || !S || !N().on || !notifSupported() || Notification.permission !== 'granted') return;
+  const k = todayKey(), now = toMin(nowBaku()), n = N();
+  const firedKey = `plos-fired:${me.id}:${k}`, fired = new Set(ls.get(firedKey, []));
+  const due = [];
+  const add = (id, at, title, body) => { if (now >= at && now < at + 10 && !fired.has(id)) { fired.add(id); due.push([title, body, id]); } };
+  for (const e of S.days[k]?.events || []) {
+    if (!e.time) continue;
+    const name = e.t || t('schedule'), span = e.end ? `${e.time}–${e.end}` : e.time, b = +n.before;
+    add(`s|${e.time}|${name}`, toMin(e.time) - b, name, `${b ? t('startsIn', { n: b }) : t('startsNow')} · ${span}`);
+    if (e.end) add(`e|${e.end}|${name}`, toMin(e.end), name, `${t('endsNow')} · ${span}`);
+  }
+  if (n.morningOn) add('morning', toMin(n.morning), t('morningRem'), t('morningBody'));
+  if (n.eveningOn) add('evening', toMin(n.evening), t('eveningRem'), t('eveningBody'));
+  if (!due.length) return;
+  ls.set(firedKey, [...fired]);
+  due.forEach(([title, body, id]) => notify(title, body, id));
+}
+function cleanFired() {
+  for (const key of Object.keys(localStorage)) if (key.startsWith('plos-fired:') && !key.endsWith(':' + todayKey())) localStorage.removeItem(key);
+}
+setInterval(checkReminders, 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkReminders(); });
+
+// .ics file for the phone calendar: reliable alarms at start (minus the chosen lead time) and at the end.
+function exportICS(k) {
+  const evs = day(k).events.filter(e => e.time);
+  if (!evs.length) { alert(t('noTimedEvents')); return; }
+  const [y, mo, dd] = k.split('-').map(Number);
+  const utc = minutes => new Date(Date.UTC(y, mo - 1, dd, 0, minutes - 240)).toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z'; // Baku = UTC+4
+  const icsText = s => String(s).replace(/[\\,;]/g, m => '\\' + m).replace(/\n/g, '\\n');
+  const b = +N().before, stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Personal Life OS//Weekly Planner//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  evs.forEach((e, i) => {
+    const start = toMin(e.time), end = e.end && toMin(e.end) > start ? toMin(e.end) : null, name = e.t || t('schedule');
+    lines.push('BEGIN:VEVENT', `UID:${k}-${i}-${randomId()}@personal-life-os`, `DTSTAMP:${stamp}`,
+      `DTSTART:${utc(start)}`, `DTEND:${utc(end ?? start + 60)}`, `SUMMARY:${icsText(name)}`,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsText(name)}`, `TRIGGER:${b ? `-PT${b}M` : 'PT0M'}`, 'END:VALARM');
+    if (end) lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsText(t('endsNow') + ': ' + name)}`, 'TRIGGER;RELATED=END:PT0M', 'END:VALARM');
+    lines.push('END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar' }));
+  a.download = `life-os-${k}.ics`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
 // ================= events =================
 document.addEventListener('input', e => {
   const el = e.target, path = el.dataset.path;
@@ -726,7 +862,11 @@ document.addEventListener('input', e => {
   else updateStat();
 });
 
-document.addEventListener('change', e => { if (e.target.dataset.pref) setPref(e.target.dataset.pref, e.target.value); });
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.pref) setPref(el.dataset.pref, el.value);
+  if (el.dataset.npref) setPref('notif', { ...N(), [el.dataset.npref]: el.type === 'checkbox' ? el.checked : el.dataset.npref === 'before' ? +el.value : el.value });
+});
 
 document.addEventListener('submit', e => {
   const form = e.target.closest('[data-form]');
@@ -751,6 +891,11 @@ document.addEventListener('click', e => {
     case 'to-create': authView = 'create'; authError = ''; renderAuth(); break;
     case 'to-list': authView = 'list'; authError = ''; renderAuth(); break;
     case 'logout': signOut(); break;
+    case 'notif-enable': enableNotif(); break;
+    case 'notif-test': notify('Personal Life OS', t('notifTestBody'), 'test'); break;
+    case 'notif-off': setPref('notif', { ...N(), on: false }); break;
+    case 'install': installPrompt?.prompt(); installPrompt?.userChoice.finally(() => { installPrompt = null; rerender(); }); break;
+    case 'ics': exportICS(k); break;
     case 'del-profile':
       if (confirm(t('confirmDelProfile', { n: me.name }))) {
         saveUsers(users().filter(u => u.id !== me.id));
@@ -817,6 +962,7 @@ window.addEventListener('hashchange', () => {
 });
 
 // ================= boot =================
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 applyPrefs();
 const resumeId = localStorage.getItem('plos-remember') || sessionStorage.getItem('plos-session');
 const resume = users().find(u => u.id === resumeId);
