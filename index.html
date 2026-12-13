@@ -978,89 +978,159 @@ if (resume) {
 <script>
 (() => {
   const labels={ru:['План','Доска','Календарь','Заметки'],en:['Plan','Board','Calendar','Notes'],az:['Plan','Lövhə','Təqvim','Qeydlər'],fr:['Plan','Tableau','Calendrier','Notes'],de:['Plan','Board','Kalender','Notizen'],ka:['გეგმა','დაფა','კალენდარი','ჩანაწერები'],tr:['Plan','Pano','Takvim','Notlar']};
-  let currentView='planner', currentNote=null, searchText='';
+  const txt={ru:{quick:'Быстро добавить задачу в Inbox…',add:'Добавить',search:'Поиск задач, событий и заметок',inbox:'Входящие',planned:'В плане',doing:'В работе',done:'Готово',low:'Низкий',normal:'Обычный',high:'Высокий',schedule:'Запланировать',project:'Проект',due:'Срок',noTasks:'Пока пусто',boardLead:'Задачи недели, приоритеты и Inbox. Сними задачу с головы, а дату выбери позже.',calendarLead:'Добавляй события, смотри занятость и переноси события в Google Calendar через .ics.',addEvent:'Новое событие',eventTitle:'Название события',addDeadline:'Новый срок',vaultLead:'Markdown-страницы, теги, ежедневные заметки и ссылки [[между страницами]].',searchNotes:'Поиск заметок',newNote:'+ Заметка',daily:'+ Сегодня',delete:'Удалить',preview:'Предпросмотр',backlinks:'Обратные ссылки',exportMd:'Скачать .md',scheduleEvent:'Экспорт дня в Google Calendar (.ics)',noResults:'Ничего не найдено',capacity:'В этот день уже достигнут лимит задач. Выбери другой день или сначала освободи место.',confirmTask:'Удалить эту задачу?',confirmEvent:'Удалить это событие?',confirmNote:'Удалить заметку «{title}»?',unplanned:'Без даты',searchTask:'Задача',searchEvent:'Событие',searchNote:'Заметка',searchInbox:'Входящая задача',searchHint:'Найди любую задачу, событие или заметку.'},en:{quick:'Quick add a task to Inbox…',add:'Add',search:'Search tasks, events, and notes',inbox:'Inbox',planned:'Planned',doing:'In progress',done:'Done',low:'Low',normal:'Normal',high:'High',schedule:'Schedule',project:'Project',due:'Due',noTasks:'Nothing here yet',boardLead:'Weekly tasks, priorities, and Inbox. Capture it now; choose a date later.',calendarLead:'Add events, review your week, and import .ics files into Google Calendar.',addEvent:'New event',eventTitle:'Event title',addDeadline:'New deadline',vaultLead:'Markdown pages, tags, daily notes, and [[links between pages]].',searchNotes:'Search notes',newNote:'+ Note',daily:'+ Today',delete:'Delete',preview:'Preview',backlinks:'Backlinks',exportMd:'Download .md',scheduleEvent:'Export day to Google Calendar (.ics)',noResults:'No results found',capacity:'This day is at its task limit. Choose another day or make room first.',confirmTask:'Delete this task?',confirmEvent:'Delete this event?',confirmNote:'Delete note “{title}”?',unplanned:'Unscheduled',searchTask:'Task',searchEvent:'Event',searchNote:'Note',searchInbox:'Inbox task',searchHint:'Search any task, event, or note.'},az:{quick:'Tapşırığı Inbox-a əlavə et…',add:'Əlavə et',search:'Tapşırıq, hadisə və qeydləri axtar',inbox:'Gələnlər',planned:'Planlaşdırılıb',doing:'İcradadır',done:'Tamamlandı',low:'Aşağı',normal:'Adi',high:'Yüksək',schedule:'Planla',project:'Layihə',due:'Son tarix',noTasks:'Hələ boşdur',boardLead:'Həftəlik tapşırıqlar, prioritetlər və Inbox.',calendarLead:'Hadisə əlavə et və .ics faylını Google Calendar-a ötür.',addEvent:'Yeni hadisə',eventTitle:'Hadisənin adı',addDeadline:'Yeni son tarix',vaultLead:'Markdown səhifələri, teqlər, gündəlik qeydlər və [[səhifələrarası bağlantılar]].',searchNotes:'Qeydlərdə axtar',newNote:'+ Qeyd',daily:'+ Bu gün',delete:'Sil',preview:'Ön baxış',backlinks:'Geri bağlantılar',exportMd:' .md yüklə',scheduleEvent:'Günü Google Calendar-a ixrac et (.ics)',noResults:'Nəticə tapılmadı',capacity:'Bu gün üçün tapşırıq limiti dolub.',confirmTask:'Bu tapşırıq silinsin?',confirmEvent:'Bu hadisə silinsin?',confirmNote:'“{title}” qeydi silinsin?',unplanned:'Tarixsiz',searchTask:'Tapşırıq',searchEvent:'Hadisə',searchNote:'Qeyd',searchInbox:'Gələn tapşırıq',searchHint:'Tapşırıq, hadisə və ya qeyd axtar.'}};
+  let currentView='planner',currentNote=null,globalQuery='',noteQuery='';
+  const tx=k=>(txt[P.lang]||txt.ru)[k]||txt.ru[k]||k;
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const allNotes=()=>S.knowledge||(S.knowledge=[]);
-  const eq=(a,b)=>String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase();
-  const newId=()=>crypto.randomUUID?crypto.randomUUID():'note-'+Date.now()+Math.random();
-  const dateList=()=>Array.from({length:7},(_,i)=>addDays(weekStart,i));
+  const newId=()=>crypto.randomUUID?crypto.randomUUID():'id-'+Date.now()+Math.random().toString(36).slice(2);
+  const inbox=()=>S.inbox||(S.inbox=[]),notes=()=>S.knowledge||(S.knowledge=[]);
+  const same=(a,b)=>String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase();
+  const dates=()=>Array.from({length:7},(_,i)=>addDays(weekStart,i));
+  const taskStatus=t=>t.done?'done':t.status==='doing'?'doing':'planned';
 
-  function css(){
-    if(document.getElementById('os-style'))return;
-    let s=document.createElement('style');s.id='os-style';s.textContent=
-    '.os-tabs{display:flex;gap:7px;overflow:auto;padding:0 0 16px;margin-top:-10px}.os-tabs button{white-space:nowrap;padding:8px 14px}.os-tabs button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:650}.os-view{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;min-height:320px}.os-view h2{font-size:17px;margin:0 0 5px}.os-lead{color:var(--muted);font-size:13px;margin:0 0 18px}.os-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.os-col{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:180px}.os-col h3{font-size:14px;margin:0 0 10px;display:flex;justify-content:space-between}.os-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0}.os-card p{white-space:pre-wrap;margin:0 0 8px}.os-card select{font-size:12px;padding:4px 6px;flex:1;min-width:0}.os-meta,.os-empty{color:var(--muted);font-size:13px}.os-day{padding:12px 0;border-top:1px solid var(--line)}.os-day h3{font-size:14px;margin:0 0 8px}.os-event{display:grid;grid-template-columns:105px 1fr auto;gap:10px;align-items:center;padding:7px 0}.os-time{color:var(--accent);font-size:13px}.os-vault{display:grid;grid-template-columns:minmax(190px,250px) minmax(0,1fr);gap:20px}.os-side{border-right:1px solid var(--line);padding-right:14px}.os-side input,.os-editor input{border:1px solid var(--line);margin:8px 0}.os-list{display:grid;gap:5px;margin-top:10px}.os-note-btn{width:100%;text-align:left;padding:8px}.os-note-btn.on{background:var(--accent-soft);border-color:var(--accent)}.os-editor textarea{border:1px solid var(--line);min-height:220px;margin-top:8px}.os-preview,.os-links{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}.os-preview h3,.os-links h3{font-size:13px;color:var(--muted)}.os-wiki{border:0;background:none;color:var(--accent);text-decoration:underline;padding:0;cursor:pointer}.os-actions{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.os-render{overflow-wrap:anywhere;line-height:1.6}.os-render p{margin:6px 0}@media(max-width:760px){.os-board{grid-template-columns:1fr}.os-vault{grid-template-columns:1fr}.os-side{border-right:0;border-bottom:1px solid var(--line);padding-bottom:12px}.os-event{grid-template-columns:80px 1fr}.os-view{padding:16px}}';
+  function addStyles(){
+    if(document.getElementById('os-plus-style'))return;
+    const s=document.createElement('style');s.id='os-plus-style';
+    s.textContent='.os-tabs{display:flex;gap:7px;overflow:auto;padding:0 0 12px;margin-top:-10px}.os-tabs button{white-space:nowrap;padding:8px 14px}.os-tabs button.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:650}.os-tools{display:grid;grid-template-columns:minmax(220px,1fr) minmax(220px,1fr);gap:8px;margin:0 0 18px;position:relative}.os-tools input,.os-form input,.os-form select{border:1px solid var(--line);background:var(--card);padding:8px 10px}.os-quick{display:flex;gap:6px}.os-quick input{flex:1;min-width:0}.os-search-wrap{position:relative}.os-results{position:absolute;top:100%;left:0;right:0;z-index:12;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0002;max-height:340px;overflow:auto}.os-result{display:block;width:100%;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line);padding:9px 12px}.os-result small{display:block;color:var(--muted)}.os-view{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;min-height:320px}.os-view h2{font-size:17px;margin:0 0 5px}.os-lead{color:var(--muted);font-size:13px;margin:0 0 16px}.os-stats{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}.os-stat{border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12px;color:var(--muted)}.os-inbox{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0 18px;background:var(--bg)}.os-inbox h3{font-size:14px;margin:0 0 8px}.os-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}.os-col{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:170px}.os-col h3{font-size:14px;margin:0 0 10px;display:flex;justify-content:space-between}.os-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px;margin:8px 0}.os-card p{white-space:pre-wrap;margin:0 0 7px}.os-card select,.os-card input{font-size:12px;padding:5px 6px;min-width:0}.os-card input{border:1px solid var(--line)}.os-card .row{gap:6px}.os-card .row>*{flex:1}.os-meta,.os-empty{color:var(--muted);font-size:12px}.os-day{padding:12px 0;border-top:1px solid var(--line)}.os-day h3{font-size:14px;margin:0 0 8px}.os-event{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0}.os-event input{border:1px solid var(--line);padding:5px 7px}.os-time{color:var(--accent);font-size:13px}.os-form{display:grid;grid-template-columns:1.3fr .9fr .7fr .7fr auto;gap:6px;margin:10px 0 14px}.os-deadline-form{display:grid;grid-template-columns:150px 1fr auto;gap:6px}.os-vault{display:grid;grid-template-columns:minmax(190px,250px) minmax(0,1fr);gap:18px}.os-side{border-right:1px solid var(--line);padding-right:14px}.os-side input,.os-editor input{border:1px solid var(--line);margin:6px 0;padding:7px}.os-list{display:grid;gap:5px;margin-top:10px}.os-note-btn{width:100%;text-align:left;padding:8px}.os-note-btn.on{background:var(--accent-soft);border-color:var(--accent)}.os-editor textarea{border:1px solid var(--line);min-height:220px;margin-top:8px}.os-actions{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.os-preview,.os-links{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}.os-preview h3,.os-links h3{font-size:13px;color:var(--muted)}.os-wiki{border:0;background:none;color:var(--accent);text-decoration:underline;padding:0;cursor:pointer}.os-render{overflow-wrap:anywhere;line-height:1.6}.os-render p{margin:6px 0}.os-danger{color:var(--warn)}@media(max-width:800px){.os-board{grid-template-columns:1fr}.os-vault{grid-template-columns:1fr}.os-side{border-right:0;border-bottom:1px solid var(--line);padding:0 0 12px}.os-form{grid-template-columns:1fr 1fr}.os-event{grid-template-columns:70px minmax(0,1fr)}.os-event button{grid-column:2}.os-tools{grid-template-columns:1fr}.os-view{padding:16px}}';
     document.head.appendChild(s);
   }
-  function mount(){
-    css();
+
+  function shell(){
+    addStyles();
     let nav=document.getElementById('osTabs');
     if(!nav){nav=document.createElement('nav');nav.id='osTabs';nav.className='os-tabs';document.getElementById('header').insertAdjacentElement('afterend',nav);}
-    let views=document.getElementById('osViews');
-    if(!views){views=document.createElement('div');views.id='osViews';document.getElementById('days').insertAdjacentElement('afterend',views);views.innerHTML='<section id="osBoard" class="os-view" hidden></section><section id="osCalendar" class="os-view" hidden></section><section id="osVault" class="os-view" hidden></section>';}
+    let tools=document.getElementById('osTools');
+    if(!tools){tools=document.createElement('div');tools.id='osTools';tools.className='os-tools';nav.insertAdjacentElement('afterend',tools);}
+    tools.innerHTML='<form id="osQuickForm" class="os-quick"><input id="osQuickInput" type="text" maxlength="220" placeholder="'+tx('quick')+'"><button class="primary" type="submit">'+tx('add')+'</button></form><div class="os-search-wrap"><input id="osGlobalSearch" type="search" placeholder="'+tx('search')+'" value="'+esc(globalQuery)+'"><div id="osSearchResults" class="os-results" hidden></div></div>';
+    let extra=document.getElementById('osViews');
+    if(!extra){extra=document.createElement('div');extra.id='osViews';document.getElementById('days').insertAdjacentElement('afterend',extra);extra.innerHTML='<section id="osBoard" class="os-view" hidden></section><section id="osCalendar" class="os-view" hidden></section><section id="osVault" class="os-view" hidden></section>';}
     let ids=['planner','board','calendar','vault'],names=labels[P.lang]||labels.ru;
-    nav.innerHTML=ids.map((v,i)=>'<button class="'+(currentView===v?'on':'')+'" data-os-tab="'+v+'">'+names[i]+'</button>').join('');
-    let plan=currentView==='planner';document.querySelector('.top').hidden=!plan;document.getElementById('days').hidden=!plan;
+    nav.innerHTML=ids.map((v,i)=>'<button type="button" class="'+(currentView===v?'on':'')+'" data-os-tab="'+v+'">'+names[i]+'</button>').join('');
+    let isPlan=currentView==='planner';document.querySelector('.top').hidden=!isPlan;document.getElementById('days').hidden=!isPlan;
     document.getElementById('osBoard').hidden=currentView!=='board';document.getElementById('osCalendar').hidden=currentView!=='calendar';document.getElementById('osVault').hidden=currentView!=='vault';
-    if(currentView==='board')board();if(currentView==='calendar')calendar();if(currentView==='vault')vault();
+    if(currentView==='board')drawBoard();if(currentView==='calendar')drawCalendar();if(currentView==='vault')drawVault();
+    if(globalQuery)drawSearch(globalQuery);
   }
-  function board(){
-    let cols=[['planned','В плане'],['doing','В работе'],['done','Готово']],items={planned:[],doing:[],done:[]};
-    dateList().forEach(date=>(S.days[date]?.tasks||[]).forEach((task,index)=>{if(!task.t||!task.t.trim())return;let status=task.done?'done':task.status==='doing'?'doing':'planned';items[status].push({date,index,task});}));
-    let out='<h2>Доска недели</h2><p class="os-lead">Изменение статуса и приоритета обновляет ту же задачу в недельном плане.</p><div class="os-board">';
-    cols.forEach(col=>{out+='<section class="os-col"><h3>'+col[1]+' <span class="os-meta">'+items[col[0]].length+'</span></h3>';if(!items[col[0]].length)out+='<p class="os-empty">Пока пусто</p>';
-      items[col[0]].forEach(x=>{out+='<article class="os-card"><p>'+esc(x.task.t)+'</p><div class="os-meta">'+esc(fmt(x.date,{day:'numeric',month:'short'}))+'</div><div class="row"><select data-board="status" data-date="'+x.date+'" data-index="'+x.index+'"><option value="planned" '+(col[0]==='planned'?'selected':'')+'>В плане</option><option value="doing" '+(col[0]==='doing'?'selected':'')+'>В работе</option><option value="done" '+(col[0]==='done'?'selected':'')+'>Готово</option></select><select data-board="priority" data-date="'+x.date+'" data-index="'+x.index+'"><option value="low" '+(x.task.priority==='low'?'selected':'')+'>Низкий</option><option value="normal" '+(!x.task.priority||x.task.priority==='normal'?'selected':'')+'>Обычный</option><option value="high" '+(x.task.priority==='high'?'selected':'')+'>Высокий</option></select></div></article>';});
-      out+='</section>';});
-    document.getElementById('osBoard').innerHTML=out+'</div>';
+
+  function taskList(){
+    const out=[];
+    Object.entries(S.days||{}).forEach(([date,d])=>(d.tasks||[]).forEach((task,index)=>{if(task.t&&task.t.trim())out.push({kind:'task',date:date,index:index,task:task});}));
+    return out;
   }
-  function calendar(){
-    let out='<h2>Календарь недели</h2><p class="os-lead">Повестка из расписания и сроков. Экспорт .ics можно импортировать в Google Calendar.</p>';
-    dateList().forEach(date=>{let ev=(S.days[date]?.events||[]).slice().sort((a,b)=>(a.time||'').localeCompare(b.time||'')),due=(S.deadlines||[]).filter(x=>date>=x.date&&date<=(x.end||x.date));out+='<section class="os-day"><h3>'+esc(fmt(date,{weekday:'long',day:'numeric',month:'long'}))+'</h3>';
-      due.forEach(x=>out+='<div class="os-event"><span class="os-time">Срок</span><span>'+esc(x.title)+'</span></div>');
-      ev.forEach(x=>out+='<div class="os-event"><span class="os-time">'+esc(x.time||'Без времени')+(x.end?'–'+esc(x.end):'')+'</span><span>'+esc(x.t||'Событие')+'</span></div>');
-      if(!ev.length&&!due.length)out+='<div class="os-empty">Нет запланированных событий</div>';
-      if(ev.some(x=>x.time))out+='<button data-os-ics="'+date+'">Экспорт дня в Google Calendar (.ics)</button>';out+='</section>';});
-    document.getElementById('osCalendar').innerHTML=out;
+  function drawBoard(){
+    const cols=[['planned',tx('planned')],['doing',tx('doing')],['done',tx('done')]],group={planned:[],doing:[],done:[]};
+    const tasks=taskList().filter(x=>dates().includes(x.date));
+    tasks.forEach(x=>group[taskStatus(x.task)].push(x));
+    const completed=tasks.filter(x=>x.task.done).length;
+    let html='<h2>Доска недели</h2><p class="os-lead">'+tx('boardLead')+'</p><div class="os-stats"><span class="os-stat">'+tx('inbox')+': '+inbox().length+'</span><span class="os-stat">'+tx('planned')+': '+tasks.length+'</span><span class="os-stat">'+tx('done')+': '+completed+'</span></div>';
+    html+='<section class="os-inbox"><h3>'+tx('inbox')+' <span class="os-meta">('+inbox().length+')</span></h3>';
+    if(!inbox().length)html+='<div class="os-empty">'+tx('noTasks')+'</div>';
+    inbox().forEach((x,i)=>{html+='<article class="os-card"><p>'+esc(x.t)+'</p><div class="row"><select data-inbox-priority="'+i+'"><option value="low" '+(x.priority==='low'?'selected':'')+'>'+tx('low')+'</option><option value="normal" '+(!x.priority||x.priority==='normal'?'selected':'')+'>'+tx('normal')+'</option><option value="high" '+(x.priority==='high'?'selected':'')+'>'+tx('high')+'</option></select><input type="text" data-inbox-project="'+i+'" value="'+esc(x.project||'')+'" placeholder="'+tx('project')+'"></div><div class="row" style="margin-top:7px"><input type="date" data-inbox-date="'+i+'" value="'+esc(x.date||todayKey())+'"><button type="button" data-schedule-inbox="'+i+'">'+tx('schedule')+'</button><button type="button" class="os-danger" data-delete-inbox="'+i+'">'+tx('delete')+'</button></div></article>';});
+    html+='</section><div class="os-board">';
+    cols.forEach(col=>{html+='<section class="os-col"><h3>'+col[1]+' <span class="os-meta">'+group[col[0]].length+'</span></h3>';
+      if(!group[col[0]].length)html+='<p class="os-empty">'+tx('noTasks')+'</p>';
+      group[col[0]].forEach(x=>{const t=x.task;html+='<article class="os-card"><p>'+esc(t.t)+'</p><div class="os-meta">'+esc(fmt(x.date,{day:'numeric',month:'short'}))+(t.due?' · '+tx('due')+': '+esc(fmt(t.due,{day:'numeric',month:'short'})):'')+'</div><div class="row"><select data-task-field="status" data-date="'+x.date+'" data-index="'+x.index+'"><option value="planned" '+(col[0]==='planned'?'selected':'')+'>'+tx('planned')+'</option><option value="doing" '+(col[0]==='doing'?'selected':'')+'>'+tx('doing')+'</option><option value="done" '+(col[0]==='done'?'selected':'')+'>'+tx('done')+'</option></select><select data-task-field="priority" data-date="'+x.date+'" data-index="'+x.index+'"><option value="low" '+(t.priority==='low'?'selected':'')+'>'+tx('low')+'</option><option value="normal" '+(!t.priority||t.priority==='normal'?'selected':'')+'>'+tx('normal')+'</option><option value="high" '+(t.priority==='high'?'selected':'')+'>'+tx('high')+'</option></select></div><div class="row" style="margin-top:6px"><input type="text" data-task-field="project" data-date="'+x.date+'" data-index="'+x.index+'" value="'+esc(t.project||'')+'" placeholder="'+tx('project')+'"><input type="date" data-task-field="due" data-date="'+x.date+'" data-index="'+x.index+'" value="'+esc(t.due||'')+'" title="'+tx('due')+'"></div><div class="row" style="margin-top:6px"><button type="button" data-open-day="'+x.date+'">Открыть день</button><button type="button" class="os-danger" data-delete-task="'+x.date+':'+x.index+'">'+tx('delete')+'</button></div></article>';});
+      html+='</section>';});
+    document.getElementById('osBoard').innerHTML=html+'</div>';
   }
-  function links(body){return Array.from(String(body||'').matchAll(/\[\[([^\]]+)\]\]/g),x=>x[1].trim()).filter(Boolean);}
-  function preview(body){
-    return String(body||'').split(/\r?\n/).map(line=>{let safe=esc(line).replace(/\[\[([^\]]+)\]\]/g,'<button class="os-wiki" data-os-link="$1">$1</button>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+
+  function drawCalendar(){
+    let html='<h2>Календарь недели</h2><p class="os-lead">'+tx('calendarLead')+'</p><form id="osEventForm" class="os-form"><input type="text" name="title" maxlength="160" placeholder="'+tx('eventTitle')+'" required><input type="date" name="date" value="'+todayKey()+'" required><input type="time" name="start"><input type="time" name="end"><button type="submit" class="primary">'+tx('addEvent')+'</button></form><form id="osDeadlineForm" class="os-deadline-form"><input type="date" name="date" value="'+todayKey()+'" required><input type="text" name="title" maxlength="160" placeholder="'+tx('addDeadline')+'" required><button type="submit">+</button></form>';
+    dates().forEach(date=>{const d=S.days[date]||{events:[],tasks:[]},ev=(d.events||[]).slice().sort((a,b)=>(a.time||'').localeCompare(b.time||'')),due=(S.deadlines||[]).filter(x=>date>=x.date&&date<=(x.end||x.date)),tasks=(d.tasks||[]).filter(x=>x.t&&x.t.trim());
+      html+='<section class="os-day"><h3>'+esc(fmt(date,{weekday:'long',day:'numeric',month:'long'}))+'</h3>';
+      due.forEach(x=>html+='<div class="os-event"><span class="os-time">Срок</span><span>'+esc(x.title)+'</span></div>');
+      tasks.forEach((x,i)=>html+='<div class="os-event"><span class="os-time">Задача</span><span>'+esc(x.t)+'</span><span class="os-meta">'+(x.done?'✓':'')+'</span></div>');
+      ev.forEach((x,i)=>html+='<div class="os-event"><input type="time" data-event-field="time" data-date="'+date+'" data-index="'+i+'" value="'+esc(x.time||'')+'"><input type="text" data-event-field="title" data-date="'+date+'" data-index="'+i+'" value="'+esc(x.t||'')+'"><button type="button" data-delete-event="'+date+':'+i+'">×</button></div>');
+      if(!ev.length&&!due.length&&!tasks.length)html+='<div class="os-empty">'+tx('noTasks')+'</div>';
+      if(ev.some(x=>x.time))html+='<button type="button" data-os-ics="'+date+'">'+tx('scheduleEvent')+'</button>';html+='</section>';});
+    document.getElementById('osCalendar').innerHTML=html;
+  }
+
+  function wikiLinks(body){return Array.from(String(body||'').matchAll(/\[\[([^\]]+)\]\]/g),m=>m[1].trim()).filter(Boolean);}
+  function renderMarkdown(body){
+    return String(body||'').split(/\r?\n/).map(line=>{const safe=esc(line).replace(/\[\[([^\]]+)\]\]/g,'<button type="button" class="os-wiki" data-os-link="$1">$1</button>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
       if(line.startsWith('## '))return '<h3>'+safe.slice(3)+'</h3>';if(line.startsWith('# '))return '<h2>'+safe.slice(2)+'</h2>';return line?'<p>'+safe+'</p>':'<br>';}).join('');
   }
-  function vault(){
-    let list=allNotes().slice().sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||'')),found=list.filter(n=>(n.title+' '+(n.tags||[]).join(' ')+' '+(n.body||'')).toLowerCase().includes(searchText.toLowerCase()));
-    let note=allNotes().find(n=>n.id===currentNote);if(!note&&list.length)note=list[0];if(note)currentNote=note.id;
-    let out='<h2>База знаний</h2><p class="os-lead">Markdown-страницы, теги, ежедневные заметки и ссылки [[между страницами]] с обратными ссылками.</p><div class="os-vault"><aside class="os-side"><input type="search" data-os-search placeholder="Поиск заметок" value="'+esc(searchText)+'"><div class="os-actions"><button data-os-new>+ Заметка</button><button data-os-daily>+ Сегодня</button></div><div class="os-list">';
-    found.forEach(n=>out+='<button class="os-note-btn '+(note&&note.id===n.id?'on':'')+'" data-os-open="'+n.id+'">'+esc(n.title)+'<small class="os-meta"><br>'+esc((n.tags||[]).map(x=>'#'+x).join(' '))+'</small></button>');
-    out+='</div></aside>';
-    if(!note)out+='<p class="os-empty">Создай страницу проекта, цели или конспекта.</p></div>';
-    else {
-      let back=allNotes().filter(n=>n.id!==note.id&&links(n.body).some(x=>eq(x,note.title)));
-      out+='<article class="os-editor"><input class="title" data-os-field="title" data-id="'+note.id+'" value="'+esc(note.title)+'" placeholder="Название"><input data-os-field="tags" data-id="'+note.id+'" value="'+esc((note.tags||[]).join(', '))+'" placeholder="Теги через запятую"><textarea data-os-field="body" data-id="'+note.id+'" placeholder="Markdown; для связи используй [[Название заметки]]">'+esc(note.body||'')+'</textarea><div class="os-actions"><button data-os-export="'+note.id+'">Скачать .md</button><span class="os-meta">Локальная заметка</span></div><section class="os-preview"><h3>Предпросмотр</h3><div id="osPreview" class="os-render">'+preview(note.body)+'</div></section><section class="os-links"><h3>Обратные ссылки</h3>';
-      if(back.length)back.forEach(n=>out+='<button data-os-open="'+n.id+'">'+esc(n.title)+'</button>');else out+='<span class="os-meta">Пока нет входящих ссылок</span>';out+='</section></article></div>';
-    }
-    document.getElementById('osVault').innerHTML=out;
+  function drawVault(){
+    const arr=notes().slice().sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||'')),filtered=arr.filter(n=>(n.title+' '+(n.tags||[]).join(' ')+' '+(n.body||'')).toLowerCase().includes(noteQuery.toLowerCase()));
+    let n=notes().find(x=>x.id===currentNote);if(!n&&arr.length)n=arr[0];if(n)currentNote=n.id;
+    let html='<h2>База знаний</h2><p class="os-lead">'+tx('vaultLead')+'</p><div class="os-vault"><aside class="os-side"><input type="search" data-note-search placeholder="'+tx('searchNotes')+'" value="'+esc(noteQuery)+'"><div class="os-actions"><button type="button" data-note-new>'+tx('newNote')+'</button><button type="button" data-note-daily>'+tx('daily')+'</button></div><div class="os-list">';
+    filtered.forEach(x=>html+='<button type="button" class="os-note-btn '+(n&&n.id===x.id?'on':'')+'" data-note-open="'+x.id+'">'+esc(x.title||'Без названия')+'<small class="os-meta"><br>'+esc((x.tags||[]).map(t=>'#'+t).join(' '))+'</small></button>');
+    html+='</div></aside>';
+    if(!n)html+='<div class="os-empty">Создай страницу проекта, цели или конспекта.</div></div>';
+    else{const back=notes().filter(x=>x.id!==n.id&&wikiLinks(x.body).some(t=>same(t,n.title)));
+      html+='<article class="os-editor"><input class="title" data-note-field="title" data-id="'+n.id+'" value="'+esc(n.title)+'" maxlength="140" placeholder="Название"><input data-note-field="tags" data-id="'+n.id+'" value="'+esc((n.tags||[]).join(', '))+'" placeholder="Теги через запятую"><textarea data-note-field="body" data-id="'+n.id+'" placeholder="Markdown; связывай страницы через [[Название заметки]]">'+esc(n.body||'')+'</textarea><div class="os-actions"><button type="button" data-note-export="'+n.id+'">'+tx('exportMd')+'</button><button type="button" class="os-danger" data-note-delete="'+n.id+'">'+tx('delete')+'</button><span class="os-meta">Автосохранение · локально</span></div><section class="os-preview"><h3>'+tx('preview')+'</h3><div id="osPreview" class="os-render">'+renderMarkdown(n.body)+'</div></section><section class="os-links"><h3>'+tx('backlinks')+'</h3>';
+      if(back.length)back.forEach(x=>html+='<button type="button" data-note-open="'+x.id+'">'+esc(x.title)+'</button>');else html+='<span class="os-meta">Пока нет входящих ссылок</span>';html+='</section></article></div>';}
+    document.getElementById('osVault').innerHTML=html;
+  }
+
+  function searchResults(query){
+    const q=query.trim().toLowerCase(),out=[];
+    if(q.length<2)return out;
+    inbox().forEach((x,i)=>{if((x.t||'').toLowerCase().includes(q))out.push({kind:'inbox',id:i,title:x.t,meta:tx('searchInbox')});});
+    taskList().forEach(x=>{if((x.task.t+' '+(x.task.project||'')).toLowerCase().includes(q))out.push({kind:'task',date:x.date,index:x.index,title:x.task.t,meta:tx('searchTask')+' · '+fmt(x.date)});});
+    Object.entries(S.days||{}).forEach(([date,d])=>(d.events||[]).forEach((x,i)=>{if((x.t||'').toLowerCase().includes(q))out.push({kind:'event',date:date,index:i,title:x.t||'Событие',meta:tx('searchEvent')+' · '+fmt(date)});}));
+    notes().forEach(x=>{if((x.title+' '+(x.tags||[]).join(' ')+' '+(x.body||'')).toLowerCase().includes(q))out.push({kind:'note',id:x.id,title:x.title,meta:tx('searchNote')});});
+    return out.slice(0,12);
+  }
+  function drawSearch(query){
+    const box=document.getElementById('osSearchResults');if(!box)return;
+    const found=searchResults(query);
+    if(!query.trim()){box.innerHTML='<div class="os-result"><small>'+tx('searchHint')+'</small></div>';box.hidden=false;return;}
+    if(query.trim().length<2){box.hidden=true;return;}
+    box.innerHTML=found.length?found.map(x=>'<button type="button" class="os-result" data-search-kind="'+x.kind+'" data-search-date="'+(x.date||'')+'" data-search-id="'+(x.id||'')+'" data-search-index="'+(x.index==null?'':x.index)+'">'+esc(x.title)+'<small>'+esc(x.meta)+'</small></button>').join(''):'<div class="os-result"><small>'+tx('noResults')+'</small></div>';
+    box.hidden=false;
+  }
+  function addInbox(title){
+    const val=String(title||'').trim();if(!val)return;
+    inbox().unshift({id:newId(),t:val,status:'inbox',priority:'normal',project:'',due:'',createdAt:new Date().toISOString()});
+    save();currentView='board';renderApp();setTimeout(()=>document.getElementById('osQuickInput')?.focus(),0);
   }
   function createNote(title,body){
-    let n={id:newId(),title:title,body:body||'',tags:[],createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};allNotes().push(n);currentNote=n.id;searchText='';save();renderApp();
+    const x={id:newId(),title:title,body:body||'',tags:[],createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};notes().push(x);currentNote=x.id;noteQuery='';currentView='vault';save();renderApp();
   }
-  const oldRender=renderApp;
-  renderApp=function(){oldRender();if(me&&S){allNotes();mount();}};
-  document.addEventListener('click',e=>{
-    let tab=e.target.closest('[data-os-tab]');if(tab){currentView=tab.dataset.osTab;renderApp();return;}
-    let open=e.target.closest('[data-os-open]');if(open){currentNote=open.dataset.osOpen;renderApp();return;}
-    let wiki=e.target.closest('[data-os-link]');if(wiki){let title=wiki.dataset.osLink,n=allNotes().find(x=>eq(x.title,title));if(n){currentNote=n.id;currentView='vault';renderApp();}else createNote(title,'# '+title+'\n\n');return;}
-    if(e.target.closest('[data-os-new]')){let title='Новая заметка',i=2;while(allNotes().some(n=>eq(n.title,title)))title='Новая заметка '+i++;createNote(title,'');return;}
-    if(e.target.closest('[data-os-daily]')){let title=todayKey(),n=allNotes().find(x=>x.title===title);if(n){currentNote=n.id;currentView='vault';renderApp();}else createNote(title,'# '+title+'\n\n## Главное за день\n\n## Заметки\n\n');return;}
-    let ics=e.target.closest('[data-os-ics]');if(ics){exportICS(ics.dataset.osIcs);return;}
-    let dl=e.target.closest('[data-os-export]');if(dl){let n=allNotes().find(x=>x.id===dl.dataset.osExport);if(n){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['# '+n.title+'\n\n'+(n.body||'')+'\n'],{type:'text/markdown'}));a.download=n.title.replace(/[^a-z0-9-_]+/gi,'_')+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}return;}
+
+  const originalRender=renderApp;
+  renderApp=function(){originalRender();if(me&&S){inbox();notes();shell();}};
+  document.addEventListener('submit',e=>{
+    if(e.target.id==='osQuickForm'){e.preventDefault();addInbox(document.getElementById('osQuickInput').value);return;}
+    if(e.target.id==='osEventForm'){e.preventDefault();const f=new FormData(e.target),date=f.get('date'),title=String(f.get('title')||'').trim(),start=f.get('start')||'',end=f.get('end')||'';if(!date||!title)return;day(date).events.push({t:title,time:start,end:end});save();weekStart=mondayOf(date);currentView='calendar';renderApp();return;}
+    if(e.target.id==='osDeadlineForm'){e.preventDefault();const f=new FormData(e.target),date=f.get('date'),title=String(f.get('title')||'').trim();if(!date||!title)return;S.deadlines.push({date:date,title:title});save();weekStart=mondayOf(date);currentView='calendar';renderApp();return;}
   });
   document.addEventListener('input',e=>{
-    if(e.target.matches('[data-os-search]')){searchText=e.target.value;let list=document.querySelector('.os-list');if(list)list.innerHTML=allNotes().filter(n=>(n.title+' '+(n.tags||[]).join(' ')+' '+(n.body||'')).toLowerCase().includes(searchText.toLowerCase())).map(n=>'<button class="os-note-btn '+(n.id===currentNote?'on':'')+'" data-os-open="'+n.id+'">'+esc(n.title)+'<small><br>'+esc((n.tags||[]).map(x=>'#'+x).join(' '))+'</small></button>').join('')||'<span class="os-empty">Нет совпадений</span>';}
-    if(e.target.matches('[data-os-field]')){let n=allNotes().find(x=>x.id===e.target.dataset.id);if(!n)return;let f=e.target.dataset.osField;if(f==='title')n.title=e.target.value.trimStart();if(f==='body')n.body=e.target.value;if(f==='tags')n.tags=e.target.value.split(',').map(x=>x.trim()).filter(Boolean);n.updatedAt=new Date().toISOString();save();if(f==='body'){let p=document.getElementById('osPreview');if(p)p.innerHTML=preview(n.body);}}
+    const el=e.target;
+    if(el.id==='osGlobalSearch'){globalQuery=el.value;drawSearch(globalQuery);return;}
+    if(el.matches('[data-note-search]')){noteQuery=el.value;const list=document.querySelector('.os-list');if(list){const arr=notes().filter(n=>(n.title+' '+(n.tags||[]).join(' ')+' '+(n.body||'')).toLowerCase().includes(noteQuery.toLowerCase()));list.innerHTML=arr.map(n=>'<button type="button" class="os-note-btn '+(n.id===currentNote?'on':'')+'" data-note-open="'+n.id+'">'+esc(n.title)+'<small><br>'+esc((n.tags||[]).map(x=>'#'+x).join(' '))+'</small></button>').join('')||'<span class="os-empty">'+tx('noResults')+'</span>';}}
+    if(el.matches('[data-note-field]')){const n=notes().find(x=>x.id===el.dataset.id);if(!n)return;const f=el.dataset.noteField;if(f==='title')n.title=el.value.trimStart();if(f==='body')n.body=el.value;if(f==='tags')n.tags=el.value.split(',').map(x=>x.trim()).filter(Boolean);n.updatedAt=new Date().toISOString();save();if(f==='body'){const p=document.getElementById('osPreview');if(p)p.innerHTML=renderMarkdown(n.body);}if(globalQuery)drawSearch(globalQuery);}
+    if(el.matches('[data-inbox-project]')){const x=inbox()[Number(el.dataset.inboxProject)];if(x){x.project=el.value;save();}}
   });
   document.addEventListener('change',e=>{
-    let el=e.target;if(!el.matches('[data-board]'))return;let task=S.days[el.dataset.date]?.tasks?.[Number(el.dataset.index)];if(!task)return;
-    if(el.dataset.board==='status'){task.status=el.value;task.done=el.value==='done';}else task.priority=el.value;save();renderApp();
+    const el=e.target;
+    if(el.matches('[data-task-field]')){const t=S.days[el.dataset.date]?.tasks?.[Number(el.dataset.index)];if(!t)return;const f=el.dataset.taskField;if(f==='status'){t.status=el.value;t.done=el.value==='done';}if(f==='priority')t.priority=el.value;if(f==='project')t.project=el.value;if(f==='due')t.due=el.value;save();renderApp();return;}
+    if(el.matches('[data-inbox-priority]')){const x=inbox()[Number(el.dataset.inboxPriority)];if(x){x.priority=el.value;save();}return;}
+    if(el.matches('[data-event-field]')){const d=S.days[el.dataset.date],x=d?.events?.[Number(el.dataset.index)];if(!x)return;x[el.dataset.eventField==='title'?'t':el.dataset.eventField]=el.value;save();renderApp();return;}
+  });
+  document.addEventListener('click',e=>{
+    const tab=e.target.closest('[data-os-tab]');if(tab){currentView=tab.dataset.osTab;renderApp();return;}
+    const noteOpen=e.target.closest('[data-note-open]');if(noteOpen){currentNote=noteOpen.dataset.noteOpen;renderApp();return;}
+    const wiki=e.target.closest('[data-os-link]');if(wiki){const title=wiki.dataset.osLink,n=notes().find(x=>same(x.title,title));if(n){currentNote=n.id;currentView='vault';renderApp();}else createNote(title,'# '+title+'\n\n');return;}
+    if(e.target.closest('[data-note-new]')){let title='Новая заметка',i=2;while(notes().some(n=>same(n.title,title)))title='Новая заметка '+i++;createNote(title,'');return;}
+    if(e.target.closest('[data-note-daily]')){const title=todayKey(),n=notes().find(x=>x.title===title);if(n){currentNote=n.id;currentView='vault';renderApp();}else createNote(title,'# '+title+'\n\n## Главное за день\n\n## Заметки\n\n');return;}
+    const delNote=e.target.closest('[data-note-delete]');if(delNote){const n=notes().find(x=>x.id===delNote.dataset.noteDelete);if(n&&confirm(tx('confirmNote').replace('{title}',n.title))){S.knowledge=notes().filter(x=>x.id!==n.id);currentNote=null;save();renderApp();}return;}
+    const exp=e.target.closest('[data-note-export]');if(exp){const n=notes().find(x=>x.id===exp.dataset.noteExport);if(n){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['# '+n.title+'\n\n'+(n.body||'')+'\n'],{type:'text/markdown;charset=utf-8'}));a.download=(n.title||'note').replace(/[^a-z0-9-_]+/gi,'_')+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}return;}
+    const schedule=e.target.closest('[data-schedule-inbox]');if(schedule){const i=Number(schedule.dataset.scheduleInbox),x=inbox()[i],date=document.querySelector('[data-inbox-date="'+i+'"]')?.value||todayKey();if(!x)return;const d=day(date);if(d.tasks.length>=maxTasks(d)){alert(tx('capacity'));return;}x.status='planned';x.due=x.due||'';d.tasks.push({t:x.t,done:false,status:'planned',priority:x.priority||'normal',project:x.project||'',due:x.due||''});S.inbox.splice(i,1);save();weekStart=mondayOf(date);currentView='planner';renderApp();setTimeout(()=>document.querySelector('.day[data-day="'+date+'"]')?.scrollIntoView({behavior:'smooth',block:'start'}),0);return;}
+    const delInbox=e.target.closest('[data-delete-inbox]');if(delInbox){const i=Number(delInbox.dataset.deleteInbox);if(confirm(tx('confirmTask'))){inbox().splice(i,1);save();renderApp();}return;}
+    const delTask=e.target.closest('[data-delete-task]');if(delTask){const [date,index]=delTask.dataset.deleteTask.split(':');if(confirm(tx('confirmTask'))){day(date).tasks.splice(Number(index),1);save();renderApp();}return;}
+    const delEvent=e.target.closest('[data-delete-event]');if(delEvent){const [date,index]=delEvent.dataset.deleteEvent.split(':');if(confirm(tx('confirmEvent'))){day(date).events.splice(Number(index),1);save();renderApp();}return;}
+    const ics=e.target.closest('[data-os-ics]');if(ics){exportICS(ics.dataset.osIcs);return;}
+    const openDay=e.target.closest('[data-open-day]');if(openDay){const date=openDay.dataset.openDay;weekStart=mondayOf(date);currentView='planner';renderApp();setTimeout(()=>document.querySelector('.day[data-day="'+date+'"]')?.scrollIntoView({behavior:'smooth',block:'start'}),0);return;}
+    const result=e.target.closest('[data-search-kind]');if(result){const kind=result.dataset.searchKind,date=result.dataset.searchDate;if(kind==='note'){currentNote=result.dataset.searchId;currentView='vault';}else if(kind==='event'){weekStart=mondayOf(date);currentView='calendar';}else if(kind==='task'){weekStart=mondayOf(date);currentView='planner';}else currentView='board';globalQuery='';renderApp();return;}
+    if(!e.target.closest('.os-search-wrap')){const box=document.getElementById('osSearchResults');if(box)box.hidden=true;}
+  });
+  document.addEventListener('keydown',e=>{
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();document.getElementById('osGlobalSearch')?.focus();}
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='j'){e.preventDefault();document.getElementById('osQuickInput')?.focus();}
+    if(e.key==='Escape'){const box=document.getElementById('osSearchResults');if(box)box.hidden=true;}
   });
   if(me&&S)renderApp();
 })();
