@@ -76,6 +76,9 @@
   input[type=text]:hover, textarea:hover { border-color: var(--line); }
   input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); background: var(--card); }
   textarea { resize: vertical; min-height: 38px; }
+  textarea.auto-grow { max-height: 220px; overflow-y: auto; line-height: 1.4; }
+  textarea.task-textarea { flex: 1; min-width: 0; min-height: 58px; }
+  textarea.note-textarea { min-height: 54px; }
   input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; flex: none; }
   .label { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 10px 0 4px; }
   .label .plain { text-transform: none; letter-spacing: 0; }
@@ -548,7 +551,7 @@ function renderApp() {
   document.getElementById('footer').innerHTML = `
     <span>${t('footer')}</span><span class="spacer"></span>
     <button data-act="export">${t('exp')}</button><button data-act="import">${t('imp')}</button>`;
-  renderWeek(); renderDeadlines(); renderDays();
+  renderWeek(); renderDeadlines(); renderDays(); fitTextareas();
 }
 
 function renderWeek() {
@@ -643,7 +646,7 @@ function dayHTML(k) {
       ${d.tasks.map((x, i) => `
         <div class="row task ${x.done ? 'done' : ''}">
           <input type="checkbox" data-path="${p}.tasks.${i}.done" ${x.done ? 'checked' : ''} data-rerender>
-          <input type="text" data-path="${p}.tasks.${i}.t" value="${esc(x.t)}" placeholder="${t('taskPh')}">
+          <textarea class="auto-grow task-textarea" rows="2" data-path="${p}.tasks.${i}.t" placeholder="${t('taskPh')}">${esc(x.t)}</textarea>
           <button class="ghost" data-act="move-task" data-day="${k}" data-i="${i}" title="${t('moveTomorrow')}">→</button>
           <button class="ghost" data-act="del-task" data-day="${k}" data-i="${i}" title="${t('del')}">×</button>
         </div>`).join('')}
@@ -660,7 +663,7 @@ function dayHTML(k) {
 
     <section class="sec">
       <div class="label">${t('notForget')}</div>
-      <input type="text" data-path="${p}.note" value="${esc(d.note)}" placeholder="${t('notForgetPh')}">
+      <textarea class="auto-grow note-textarea" rows="2" data-path="${p}.note" placeholder="${t('notForgetPh')}">${esc(d.note)}</textarea>
     </section>
 
     <section class="sec">
@@ -682,9 +685,18 @@ function dayHTML(k) {
     </details>`;
 }
 
+function fitTextarea(el) {
+  el.style.height = "auto";
+  el.style.height = `${Math.min(el.scrollHeight, 220)}px`;
+}
+
+function fitTextareas(root = document) {
+  root.querySelectorAll("textarea.auto-grow").forEach(fitTextarea);
+}
+
 function rerenderDay(k) {
   const el = document.querySelector(`.day[data-day="${k}"]`);
-  if (el) el.innerHTML = dayHTML(k);
+  if (el) { el.innerHTML = dayHTML(k); fitTextareas(el); }
   updateStat();
 }
 
@@ -709,6 +721,7 @@ document.addEventListener('input', e => {
   if (!path || !S) return;
   setPath(path, el.type === 'checkbox' ? el.checked : el.value);
   save();
+  if (el.matches?.('textarea.auto-grow')) fitTextarea(el);
   if (el.hasAttribute('data-rerender')) path.startsWith('days.') ? rerenderDay(path.split('.')[1]) : renderWeek();
   else updateStat();
 });
