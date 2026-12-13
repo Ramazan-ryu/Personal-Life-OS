@@ -136,8 +136,8 @@
   .deadline.past .when { color: var(--muted); background: transparent; }
   .add-deadline { display: grid; grid-template-columns: 140px 1fr auto; gap: 6px; margin-top: 8px; }
   .add-deadline input { border-color: var(--line); }
-  .days { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 24px; }
-  @media (max-width: 420px) { .days { grid-template-columns: 1fr; } }
+  .days { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  @media (max-width: 760px) { .days { grid-template-columns: 1fr; } }
   .day { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px 20px; display: flex; flex-direction: column; }
   .day.today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
   .day-head { display: flex; align-items: flex-start; gap: 10px; }
