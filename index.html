@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personal Life OS — Еженедельник</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #ffffff; --ink: #1f2328; --muted: #6b6f76; --line: #e4e2dc;
+    --accent: #2f6f5e; --accent-soft: #e3efe9; --warn: #a8572a; --warn-soft: #f7eadf;
+    --today: #2f6f5e; --radius: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181b; --card: #1f2226; --ink: #e8e6e1; --muted: #9a9ea5; --line: #2e3237;
+      --accent: #7cc4a8; --accent-soft: #23332d; --warn: #e3a27a; --warn-soft: #3a2a20; --today: #7cc4a8;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 24px 20px 48px; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 20px; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+  h1 small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+  .nav { display: flex; gap: 6px; margin-left: auto; align-items: center; }
+  button { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line);
+    border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button:disabled { opacity: .4; cursor: default; }
+  button.ghost { background: none; border-color: transparent; padding: 2px 6px; color: var(--muted); }
+  button.ghost:hover { color: var(--ink); border-color: var(--line); }
+  input[type=text], input[type=date], textarea { font: inherit; color: inherit; width: 100%;
+    background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 4px 6px; }
+  input[type=text]:hover, textarea:hover { border-color: var(--line); }
+  input[type=text]:focus, input[type=date]:focus, textarea:focus { outline: none; border-color: var(--accent); background: var(--card); }
+  textarea { resize: vertical; min-height: 38px; }
+  input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; flex: none; }
+  .label { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 10px 0 4px; }
+
+  .top { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 16px; }
+  @media (max-width: 860px) { .top { grid-template-columns: 1fr; } }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .panel h2 { font-size: 15px; margin: 0 0 6px; }
+  .focus-input { font-size: 17px; font-weight: 600; }
+  .row { display: flex; align-items: center; gap: 6px; }
+  .row + .row { margin-top: 2px; }
+  .done input[type=text] { text-decoration: line-through; color: var(--muted); }
+  .stat { color: var(--muted); font-size: 13px; }
+
+  .deadline { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px dashed var(--line); }
+  .deadline:last-of-type { border-bottom: none; }
+  .deadline .when { font-size: 12px; color: var(--warn); background: var(--warn-soft); border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
+  .deadline .title { flex: 1; }
+  .deadline.past .when { color: var(--muted); background: transparent; }
+  .add-deadline { display: grid; grid-template-columns: 130px 1fr auto; gap: 6px; margin-top: 8px; }
+  .add-deadline input { border-color: var(--line); }
+
+  .days { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+  .day { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; display: flex; flex-direction: column; }
+  .day.today { border-color: var(--today); box-shadow: 0 0 0 1px var(--today); }
+  .day-head { display: flex; align-items: baseline; gap: 8px; }
+  .day-head b { font-size: 16px; }
+  .day-head .date, .light-toggle { color: var(--muted); white-space: nowrap; }
+  .badge { font-size: 11px; border-radius: 999px; padding: 1px 8px; background: var(--accent-soft); color: var(--accent); }
+  .chip { display: inline-block; font-size: 12px; margin-top: 6px; color: var(--warn); background: var(--warn-soft); border-radius: 6px; padding: 2px 8px; }
+  .light-toggle { margin-left: auto; font-size: 12px; }
+  .light-note { font-size: 13px; color: var(--accent); background: var(--accent-soft); border-radius: 8px; padding: 6px 8px; margin-top: 8px; }
+  .habits { display: flex; flex-wrap: wrap; gap: 6px; }
+  .habit { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px 2px 6px; cursor: pointer; user-select: none; }
+  .habit:has(input:checked) { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+  .habit input { width: 13px; height: 13px; }
+  details { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+  summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+  summary:hover { color: var(--ink); }
+  details .label { margin-top: 8px; }
+  .spacer { flex: 1; }
+
+  footer { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--muted); font-size: 13px; }
+  footer .spacer { flex: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Еженедельник <small id="range"></small></h1>
+    <div class="nav">
+      <button data-act="prev" aria-label="Предыдущая неделя">←</button>
+      <button data-act="today">Эта неделя</button>
+      <button data-act="next" aria-label="Следующая неделя">→</button>
+    </div>
+  </header>
+
+  <section class="top">
+    <div class="panel" id="week"></div>
+    <div class="panel" id="deadlines"></div>
+  </section>
+
+  <section class="days" id="days"></section>
+
+  <footer>
+    <span>Данные хранятся только в этом браузере. Время: Баку (Asia/Baku).</span>
+    <span class="spacer"></span>
+    <button data-act="export">Экспорт JSON</button>
+    <button data-act="import">Импорт JSON</button>
+    <input type="file" id="importFile" accept="application/json" hidden>
+  </footer>
+</div>
+
+<script>
+const KEY = 'plos-weekly-v1';
+const TZ = 'Asia/Baku';
+const DAY_NAMES = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
+const HABITS = [
+  ['sleep', 'Сон 7–9 ч'],
+  ['food', 'Еда 3 раза'],
+  ['read', 'Чтение 15 мин'],
+  ['rest', 'Отдых'],
+];
+const REVIEW = [
+  ['done', 'Что получилось?'],
+  ['blocked', 'Что не получилось и почему?'],
+  ['move', 'Что переносим или убираем?'],
+  ['next', 'Какой один шаг важнее всего завтра?'],
+];
+const WEEK_REVIEW = [
+  ['done', 'Основные результаты недели'],
+  ['open', 'Важное, что не завершено'],
+  ['move', 'Что переносим, убираем или ставим на паузу'],
+];
+
+// ---------- dates (all keys are YYYY-MM-DD in Baku time) ----------
+const todayKey = () => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const toDate = k => new Date(k + 'T00:00:00Z');
+const addDays = (k, n) => { const d = toDate(k); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const mondayOf = k => addDays(k, -((toDate(k).getUTCDay() + 6) % 7));
+const fmt = (k, opts = { day: 'numeric', month: 'short' }) => toDate(k).toLocaleDateString('ru-RU', { ...opts, timeZone: 'UTC' });
+const daysBetween = (a, b) => Math.round((toDate(b) - toDate(a)) / 86400000);
+
+// ---------- state ----------
+function load() {
+  const base = { days: {}, weeks: {}, deadlines: [{ date: '2026-12-14', end: '2026-12-16', title: 'RHCSA — экзаменационное окно' }] };
+  try { return Object.assign(base, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { return base; }
+}
+let S = load();
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const day = k => (S.days[k] ||= { focus: '', tasks: [], note: '', habits: {}, light: false, review: {} });
+const week = k => (S.weeks[k] ||= { focus: '', goals: [{ t: '', done: false }, { t: '', done: false }, { t: '', done: false }], review: {} });
+
+let weekStart = mondayOf(/^\d{4}-\d{2}-\d{2}$/.test(location.hash.slice(1)) ? location.hash.slice(1) : todayKey());
+
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const maxTasks = d => (d.light ? 1 : 3);
+const deadlinesOn = k => S.deadlines.filter(x => k >= x.date && k <= (x.end || x.date));
+
+// ---------- render ----------
+function render() {
+  const end = addDays(weekStart, 6);
+  document.getElementById('range').textContent = `${fmt(weekStart)} — ${fmt(end, { day: 'numeric', month: 'long', year: 'numeric' })}`;
+  if (location.hash.slice(1) !== weekStart) history.replaceState(null, '', '#' + weekStart);
+  renderWeek();
+  renderDeadlines();
+  renderDays();
+}
+
+function renderWeek() {
+  const w = week(weekStart), p = `weeks.${weekStart}`;
+  document.getElementById('week').innerHTML = `
+    <h2>Неделя</h2>
+    <div class="label">Главный фокус недели</div>
+    <input type="text" class="focus-input" data-path="${p}.focus" value="${esc(w.focus)}" placeholder="Одна короткая фраза">
+    <div class="label">До трёх главных результатов</div>
+    ${w.goals.map((g, i) => `
+      <div class="row ${g.done ? 'done' : ''}">
+        <input type="checkbox" data-path="${p}.goals.${i}.done" ${g.done ? 'checked' : ''} data-rerender>
+        <input type="text" data-path="${p}.goals.${i}.t" value="${esc(g.t)}" placeholder="Результат ${i + 1}">
+      </div>`).join('')}
+    <div class="stat" id="stat" style="margin-top:8px"></div>
+    <details>
+      <summary>Недельный обзор</summary>
+      ${WEEK_REVIEW.map(([f, l]) => `<div class="label">${l}</div><textarea data-path="${p}.review.${f}" rows="2">${esc(w.review[f])}</textarea>`).join('')}
+    </details>`;
+  updateStat();
+}
+
+function renderDeadlines() {
+  const t = todayKey();
+  const list = [...S.deadlines].map((d, i) => ({ ...d, i })).sort((a, b) => a.date.localeCompare(b.date));
+  document.getElementById('deadlines').innerHTML = `
+    <h2>Сроки</h2>
+    ${list.length ? '' : '<div class="stat">Подтверждённых сроков нет.</div>'}
+    ${list.map(d => {
+      const past = (d.end || d.date) < t;
+      const left = daysBetween(t, d.date);
+      const when = past ? 'прошло' : left <= 0 ? 'сейчас' : left === 1 ? 'завтра' : `через ${left} дн.`;
+      const range = d.end && d.end !== d.date ? `${fmt(d.date)}–${fmt(d.end)}` : fmt(d.date);
+      return `<div class="deadline ${past ? 'past' : ''}">
+        <span class="when">${when}</span>
+        <span class="title">${esc(d.title)} <span class="stat">· ${range}</span></span>
+        <button class="ghost" data-act="del-deadline" data-i="${d.i}" title="Удалить">×</button>
+      </div>`;
+    }).join('')}
+    <div class="add-deadline">
+      <input type="date" id="dlDate" aria-label="Дата">
+      <input type="text" id="dlTitle" placeholder="Новый срок (только подтверждённый)">
+      <button data-act="add-deadline">+</button>
+    </div>`;
+}
+
+function renderDays() {
+  const t = todayKey();
+  document.getElementById('days').innerHTML = DAY_NAMES.map((name, i) => {
+    const k = addDays(weekStart, i);
+    return `<article class="day ${k === t ? 'today' : ''}" data-day="${k}">${dayHTML(k, name)}</article>`;
+  }).join('');
+}
+
+function dayHTML(k, name) {
+  const d = day(k), p = `days.${k}`, max = maxTasks(d);
+  return `
+    <div class="day-head">
+      <b>${name}</b><span class="date">${fmt(k)}</span>
+      ${k === todayKey() ? '<span class="badge">сегодня</span>' : ''}
+      <label class="light-toggle row" title="Облегчённый план: одно главное дело и отдых">
+        <input type="checkbox" data-path="${p}.light" ${d.light ? 'checked' : ''} data-rerender> лёгкий день
+      </label>
+    </div>
+    ${deadlinesOn(k).map(x => `<span class="chip">${esc(x.title)}</span>`).join('')}
+    ${d.light ? '<div class="light-note">Минимальный план: одно главное действие и время на восстановление.</div>' : ''}
+    <div class="label">Главный фокус</div>
+    <input type="text" data-path="${p}.focus" value="${esc(d.focus)}" placeholder="Одна короткая фраза">
+    <div class="label">План · ${d.tasks.length}/${max}</div>
+    ${d.tasks.map((x, i) => `
+      <div class="row ${x.done ? 'done' : ''}">
+        <input type="checkbox" data-path="${p}.tasks.${i}.done" ${x.done ? 'checked' : ''} data-rerender>
+        <input type="text" data-path="${p}.tasks.${i}.t" value="${esc(x.t)}" placeholder="Конкретный результат и ~длительность">
+        <button class="ghost" data-act="move-task" data-day="${k}" data-i="${i}" title="Перенести на завтра">→</button>
+        <button class="ghost" data-act="del-task" data-day="${k}" data-i="${i}" title="Удалить">×</button>
+      </div>`).join('')}
+    <div><button class="ghost" data-act="add-task" data-day="${k}" ${d.tasks.length >= max ? 'disabled' : ''}>+ задача</button></div>
+    <div class="label">Не забыть</div>
+    <input type="text" data-path="${p}.note" value="${esc(d.note)}" placeholder="Дорога, еда, отдых, документы…">
+    <div class="label">Забота о себе <span style="text-transform:none;letter-spacing:0">— по желанию</span></div>
+    <div class="habits">
+      ${HABITS.map(([f, l]) => `<label class="habit"><input type="checkbox" data-path="${p}.habits.${f}" ${d.habits[f] ? 'checked' : ''}> ${l}</label>`).join('')}
+    </div>
+    <span class="spacer"></span>
+    <details ${Object.values(d.review).some(Boolean) ? 'open' : ''}>
+      <summary>Вечерний отчёт</summary>
+      ${REVIEW.map(([f, l]) => `<div class="label">${l}</div><textarea data-path="${p}.review.${f}" rows="1">${esc(d.review[f])}</textarea>`).join('')}
+    </details>`;
+}
+
+function rerenderDay(k) {
+  const el = document.querySelector(`.day[data-day="${k}"]`);
+  if (el) el.innerHTML = dayHTML(k, DAY_NAMES[daysBetween(weekStart, k)]);
+  updateStat();
+}
+
+function updateStat() {
+  const el = document.getElementById('stat');
+  if (!el) return;
+  let all = 0, done = 0;
+  for (let i = 0; i < 7; i++) for (const x of day(addDays(weekStart, i)).tasks) if (x.t.trim()) { all++; if (x.done) done++; }
+  el.textContent = all ? `Задач в днях недели: отмечено ${done} из ${all}.` : '';
+}
+
+// ---------- edits ----------
+function setPath(path, value) {
+  const parts = path.split('.');
+  let o = S;
+  for (const key of parts.slice(0, -1)) o = (o[key] ??= {});
+  o[parts.at(-1)] = value;
+}
+
+function onEdit(e) {
+  const el = e.target, path = el.dataset.path;
+  if (!path) return;
+  setPath(path, el.type === 'checkbox' ? el.checked : el.value);
+  save();
+  if (el.hasAttribute('data-rerender')) {
+    if (path.startsWith('days.')) rerenderDay(path.split('.')[1]); else renderWeek();
+  } else updateStat();
+}
+document.addEventListener('input', onEdit);
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const k = b.dataset.day, i = +b.dataset.i;
+  switch (b.dataset.act) {
+    case 'prev': weekStart = addDays(weekStart, -7); render(); break;
+    case 'next': weekStart = addDays(weekStart, 7); render(); break;
+    case 'today': weekStart = mondayOf(todayKey()); render(); break;
+    case 'add-task': {
+      const d = day(k);
+      if (d.tasks.length >= maxTasks(d)) return;
+      d.tasks.push({ t: '', done: false }); save(); rerenderDay(k);
+      [...document.querySelectorAll(`.day[data-day="${k}"] .row input[type=text]`)].at(-1)?.focus();
+      break;
+    }
+    case 'del-task': day(k).tasks.splice(i, 1); save(); rerenderDay(k); break;
+    case 'move-task': {
+      const to = addDays(k, 1), d = day(to);
+      if (d.tasks.length >= maxTasks(d)) { alert(`На ${fmt(to)} уже ${d.tasks.length} из ${maxTasks(d)} задач. Сначала освободи место.`); return; }
+      d.tasks.push(day(k).tasks.splice(i, 1)[0]); save();
+      if (daysBetween(weekStart, to) <= 6) { rerenderDay(k); rerenderDay(to); } else rerenderDay(k);
+      break;
+    }
+    case 'add-deadline': {
+      const date = document.getElementById('dlDate').value, title = document.getElementById('dlTitle').value.trim();
+      if (!date || !title) return;
+      S.deadlines.push({ date, title }); save(); render(); break;
+    }
+    case 'del-deadline':
+      if (confirm(`Удалить срок «${S.deadlines[i].title}»?`)) { S.deadlines.splice(i, 1); save(); render(); }
+      break;
+    case 'export': {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }));
+      a.download = `personal-life-os-${todayKey()}.json`; a.click(); URL.revokeObjectURL(a.href);
+      break;
+    }
+    case 'import': document.getElementById('importFile').click(); break;
+  }
+});
+
+document.getElementById('importFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    if (!data.days || !data.weeks) throw new Error();
+    if (confirm('Заменить текущие данные данными из файла?')) { S = Object.assign({ deadlines: [] }, data); save(); render(); }
+  } catch { alert('Не получилось прочитать файл.'); }
+  e.target.value = '';
+});
+
+window.addEventListener('hashchange', () => {
+  const h = location.hash.slice(1);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(h) && mondayOf(h) !== weekStart) { weekStart = mondayOf(h); render(); }
+});
+
+render();
+</script>
+</body>
+</html>
