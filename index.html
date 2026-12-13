@@ -48,14 +48,17 @@
   html[data-theme=neon] input:focus, html[data-theme=neon] textarea:focus, html[data-theme=neon] select:focus { box-shadow: var(--glow); }
   html[data-theme=neon] .habit:has(input:checked) { color: var(--neon2); border-color: var(--neon2); background: transparent; box-shadow: 0 0 8px hsl(185 100% 50% / .35); }
   html[data-theme=neon] input[type=checkbox] { accent-color: var(--neon2); }
+  html[data-theme=neon] .progress span { background: linear-gradient(90deg, var(--accent), var(--neon2)); box-shadow: var(--glow); }
+  html[data-theme=neon] .energy button.on { box-shadow: var(--glow); }
   .swatch[data-id=neon] { background: linear-gradient(135deg, hsl(305 100% 55%), hsl(185 100% 50%)) !important; }
 
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; background: var(--bg); color: var(--ink);
     font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Georgian", "PingFang SC", "Microsoft YaHei", sans-serif; }
-  .wrap { max-width: 1280px; margin: 0 auto; padding: 24px 20px 48px; }
-  header { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 20px; }
+  .wrap { max-width: 1360px; margin: 0 auto; padding: 32px 28px 64px; }
+  @media (max-width: 600px) { .wrap { padding: 20px 14px 48px; } }
+  header { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 28px; }
   h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
   h1 small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
   .nav { display: flex; gap: 6px; margin-left: auto; align-items: center; flex-wrap: wrap; }
@@ -68,7 +71,7 @@
   button.ghost:hover { color: var(--ink); border-color: var(--line); }
   button.link { background: none; border: none; padding: 0; color: var(--accent); }
   button.danger { color: var(--warn); }
-  input[type=text], input[type=password], input[type=date], textarea { font: inherit; color: inherit; width: 100%;
+  input[type=text], input[type=password], input[type=date], input[type=time], textarea { font: inherit; color: inherit; width: 100%;
     background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 4px 6px; }
   input[type=text]:hover, textarea:hover { border-color: var(--line); }
   input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); background: var(--card); }
@@ -114,9 +117,9 @@
   .auth-card .pop { top: 52px; }
 
   /* planner */
-  .top { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .top { display: grid; grid-template-columns: 2fr 1fr; gap: 22px; margin-bottom: 28px; }
   @media (max-width: 860px) { .top { grid-template-columns: 1fr; } }
-  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; }
   .panel h2 { font-size: 15px; margin: 0 0 6px; }
   .focus-input { font-size: 17px; font-weight: 600; }
   .row { display: flex; align-items: center; gap: 6px; }
@@ -130,16 +133,33 @@
   .deadline.past .when { color: var(--muted); background: transparent; }
   .add-deadline { display: grid; grid-template-columns: 140px 1fr auto; gap: 6px; margin-top: 8px; }
   .add-deadline input { border-color: var(--line); }
-  .days { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
-  .day { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; display: flex; flex-direction: column; }
+  .days { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 24px; }
+  @media (max-width: 420px) { .days { grid-template-columns: 1fr; } }
+  .day { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px 20px; display: flex; flex-direction: column; }
   .day.today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-  .day-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-  .day-head b { font-size: 16px; }
+  .day-head { display: flex; align-items: flex-start; gap: 10px; }
+  .day-title { flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .day-title b { font-size: 20px; letter-spacing: -0.01em; }
   .day-head .date, .light-toggle { color: var(--muted); white-space: nowrap; }
   .badge { font-size: 11px; border-radius: 999px; padding: 1px 8px; background: var(--accent-soft); color: var(--accent); }
-  .chip { display: inline-block; font-size: 12px; margin-top: 6px; color: var(--warn); background: var(--warn-soft); border-radius: 6px; padding: 2px 8px; }
-  .light-toggle { margin-left: auto; font-size: 12px; }
-  .light-note { font-size: 13px; color: var(--accent); background: var(--accent-soft); border-radius: 8px; padding: 6px 8px; margin-top: 8px; }
+  .progress { height: 5px; background: var(--line); border-radius: 99px; margin: 14px 0 4px; overflow: hidden; }
+  .progress span { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .3s; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip { display: inline-block; font-size: 12px; color: var(--warn); background: var(--warn-soft); border-radius: 6px; padding: 2px 8px; }
+  .light-toggle { font-size: 12px; padding-top: 4px; }
+  .light-note { font-size: 13px; color: var(--accent); background: var(--accent-soft); border-radius: 10px; padding: 8px 10px; margin-top: 12px; }
+  .sec { padding: 14px 0 12px; border-top: 1px solid var(--line); }
+  .sec:first-of-type { margin-top: 10px; }
+  .sec .label { margin-top: 0; margin-bottom: 8px; }
+  .day .row + .row { margin-top: 6px; }
+  .day-focus { font-size: 16px; font-weight: 600; }
+  .event input[type=time] { width: 96px; flex: none; color: var(--accent); font-variant-numeric: tabular-nums; }
+  button.add { margin-top: 6px; padding-left: 4px; }
+  .energy { display: flex; flex-wrap: wrap; gap: 6px; }
+  .energy button { border-radius: 999px; padding: 4px 11px; font-size: 13px; }
+  .energy button.on { background: var(--accent-soft); color: var(--accent); border-color: transparent; font-weight: 600; }
+  .hint { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .day details { margin-top: 4px; }
   .habits { display: flex; flex-wrap: wrap; gap: 6px; }
   .habit { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px 2px 6px; cursor: pointer; user-select: none; }
   .habit:has(input:checked) { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
@@ -190,6 +210,7 @@ const I18N = {
     remember: 'Запомнить меня', back: 'Назад', delProfile: 'Удалить профиль', confirmDelProfile: 'Удалить профиль «{n}» и все его данные? Это нельзя отменить.',
     localNote: 'Профили и пароли хранятся только в этом браузере. Это защита от случайного доступа, а не облачный аккаунт.',
     settings: 'Настройки', language: 'Язык', color: 'Цвет', mode: 'Режим', modes: ['Авто', 'Светлый', 'Тёмный'],
+    schedule: "Расписание", addEvent: "+ событие", eventPh: "Занятия, дорога, встреча…", energy: "Самочувствие", energyLevels: ["Устал", "Так себе", "Нормально", "Отлично"], notes: "Заметки", notesPh: "Мысли, идеи, что узнал сегодня…", lightSuggest: "Устал? Можно включить «лёгкий день».",
     themes: ['Лес', 'Океан', 'Лаванда', 'Закат', 'Роза', 'Песок', 'Графит', 'Неон'] },
   en: { langName: 'English', locale: 'en-GB',
     appTitle: 'Weekly Planner', prev: 'Previous week', next: 'Next week', thisWeek: 'This week',
@@ -211,6 +232,7 @@ const I18N = {
     remember: 'Remember me', back: 'Back', delProfile: 'Delete profile', confirmDelProfile: 'Delete profile “{n}” and all its data? This cannot be undone.',
     localNote: 'Profiles and passwords are stored only in this browser. This guards against casual access; it is not a cloud account.',
     settings: 'Settings', language: 'Language', color: 'Color', mode: 'Mode', modes: ['Auto', 'Light', 'Dark'],
+    schedule: "Schedule", addEvent: "+ event", eventPh: "Class, commute, meeting…", energy: "Energy", energyLevels: ["Tired", "So-so", "Okay", "Great"], notes: "Notes", notesPh: "Thoughts, ideas, what you learned today…", lightSuggest: "Feeling tired? You can switch on “light day”.",
     themes: ['Forest', 'Ocean', 'Lavender', 'Sunset', 'Rose', 'Sand', 'Graphite', 'Neon'] },
   fr: { langName: 'Français', locale: 'fr-FR',
     appTitle: 'Agenda de la semaine', prev: 'Semaine précédente', next: 'Semaine suivante', thisWeek: 'Cette semaine',
@@ -232,6 +254,7 @@ const I18N = {
     remember: 'Se souvenir de moi', back: 'Retour', delProfile: 'Supprimer le profil', confirmDelProfile: 'Supprimer le profil « {n} » et toutes ses données ? Action irréversible.',
     localNote: 'Les profils et mots de passe sont stockés uniquement dans ce navigateur. C’est une protection contre un accès fortuit, pas un compte en ligne.',
     settings: 'Réglages', language: 'Langue', color: 'Couleur', mode: 'Mode', modes: ['Auto', 'Clair', 'Sombre'],
+    schedule: "Horaire", addEvent: "+ événement", eventPh: "Cours, trajet, rendez-vous…", energy: "Énergie", energyLevels: ["Fatigué", "Bof", "Correct", "Super"], notes: "Notes", notesPh: "Pensées, idées, ce que tu as appris aujourd’hui…", lightSuggest: "Fatigué ? Tu peux activer « journée légère ».",
     themes: ['Forêt', 'Océan', 'Lavande', 'Couchant', 'Rose', 'Sable', 'Graphite', 'Néon'] },
   de: { langName: 'Deutsch', locale: 'de-DE',
     appTitle: 'Wochenplaner', prev: 'Vorherige Woche', next: 'Nächste Woche', thisWeek: 'Diese Woche',
@@ -253,6 +276,7 @@ const I18N = {
     remember: 'Angemeldet bleiben', back: 'Zurück', delProfile: 'Profil löschen', confirmDelProfile: 'Profil „{n}“ mit allen Daten löschen? Das lässt sich nicht rückgängig machen.',
     localNote: 'Profile und Passwörter werden nur in diesem Browser gespeichert. Das schützt vor zufälligem Zugriff, ist aber kein Online-Konto.',
     settings: 'Einstellungen', language: 'Sprache', color: 'Farbe', mode: 'Modus', modes: ['Auto', 'Hell', 'Dunkel'],
+    schedule: "Zeitplan", addEvent: "+ Termin", eventPh: "Kurs, Weg, Treffen…", energy: "Energie", energyLevels: ["Müde", "Geht so", "Okay", "Super"], notes: "Notizen", notesPh: "Gedanken, Ideen, was du heute gelernt hast…", lightSuggest: "Müde? Du kannst „leichter Tag“ einschalten.",
     themes: ['Wald', 'Ozean', 'Lavendel', 'Abendrot', 'Rose', 'Sand', 'Graphit', 'Neon'] },
   ka: { langName: 'ქართული', locale: 'ka-GE',
     // some browsers ship without Georgian date names, so they are spelled out here
@@ -278,6 +302,7 @@ const I18N = {
     remember: 'დამიმახსოვრე', back: 'უკან', delProfile: 'პროფილის წაშლა', confirmDelProfile: 'წავშალოთ პროფილი „{n}“ და მისი ყველა მონაცემი? ამის გაუქმება შეუძლებელია.',
     localNote: 'პროფილები და პაროლები ინახება მხოლოდ ამ ბრაუზერში. ეს იცავს შემთხვევითი წვდომისგან, მაგრამ ღრუბლოვანი ანგარიში არ არის.',
     settings: 'პარამეტრები', language: 'ენა', color: 'ფერი', mode: 'რეჟიმი', modes: ['ავტო', 'ნათელი', 'მუქი'],
+    schedule: "განრიგი", addEvent: "+ მოვლენა", eventPh: "ლექცია, გზა, შეხვედრა…", energy: "ენერგია", energyLevels: ["დაღლილი", "ასე რა", "ნორმალურად", "შესანიშნავად"], notes: "შენიშვნები", notesPh: "ფიქრები, იდეები, რა ისწავლე დღეს…", lightSuggest: "დაღლილი ხარ? შეგიძლია ჩართო „მსუბუქი დღე“.",
     themes: ['ტყე', 'ოკეანე', 'ლავანდა', 'მზის ჩასვლა', 'ვარდი', 'ქვიშა', 'გრაფიტი', 'ნეონი'] },
   tr: { langName: 'Türkçe', locale: 'tr-TR',
     appTitle: 'Haftalık Planlayıcı', prev: 'Önceki hafta', next: 'Sonraki hafta', thisWeek: 'Bu hafta',
@@ -299,6 +324,7 @@ const I18N = {
     remember: 'Beni hatırla', back: 'Geri', delProfile: 'Profili sil', confirmDelProfile: '“{n}” profili ve tüm verileri silinsin mi? Bu geri alınamaz.',
     localNote: 'Profiller ve şifreler yalnızca bu tarayıcıda saklanır. Bu, rastgele erişime karşı bir korumadır; çevrimiçi hesap değildir.',
     settings: 'Ayarlar', language: 'Dil', color: 'Renk', mode: 'Mod', modes: ['Otomatik', 'Açık', 'Koyu'],
+    schedule: "Program", addEvent: "+ etkinlik", eventPh: "Ders, yol, toplantı…", energy: "Enerji", energyLevels: ["Yorgun", "İdare eder", "İyi", "Harika"], notes: "Notlar", notesPh: "Düşünceler, fikirler, bugün öğrendiklerin…", lightSuggest: "Yorgun musun? “Hafif gün”ü açabilirsin.",
     themes: ['Orman', 'Okyanus', 'Lavanta', 'Gün batımı', 'Gül', 'Kum', 'Grafit', 'Neon'] },
   zh: { langName: '中文', locale: 'zh-CN',
     appTitle: '周计划', prev: '上一周', next: '下一周', thisWeek: '本周',
@@ -320,6 +346,7 @@ const I18N = {
     remember: '记住我', back: '返回', delProfile: '删除个人资料', confirmDelProfile: '删除个人资料“{n}”及其所有数据？此操作无法撤销。',
     localNote: '个人资料和密码只保存在此浏览器中。这只能防止他人随意查看，并不是云端账户。',
     settings: '设置', language: '语言', color: '颜色', mode: '模式', modes: ['自动', '浅色', '深色'],
+    schedule: "日程", addEvent: "+ 日程", eventPh: "上课、路程、会议……", energy: "状态", energyLevels: ["累", "一般", "还行", "很好"], notes: "笔记", notesPh: "想法、点子、今天学到的……", lightSuggest: "累了？可以打开“轻松日”。",
     themes: ['森林', '海洋', '薰衣草', '日落', '玫瑰', '沙色', '石墨', '霓虹'] },
 };
 // [id, hue, saturation]
@@ -328,6 +355,7 @@ const MODES = ['auto', 'light', 'dark'];
 const HABIT_KEYS = ['sleep', 'food', 'read', 'rest'];
 const REVIEW_KEYS = ['done', 'blocked', 'move', 'next'];
 const WEEK_REVIEW_KEYS = ['done', 'open', 'move'];
+const ENERGY_ICONS = ['😴', '😐', '🙂', '💪'];
 const TZ = 'Asia/Baku';
 
 // ================= storage =================
@@ -494,7 +522,11 @@ function signOut() {
 
 // ================= planner =================
 const save = () => ls.set('plos-data:' + me.id, S);
-const day = k => (S.days[k] ||= { focus: '', tasks: [], note: '', habits: {}, light: false, review: {} });
+const day = k => {
+  const d = (S.days[k] ||= { focus: '', tasks: [], note: '', habits: {}, light: false, review: {} });
+  d.events ||= []; d.habits ||= {}; d.review ||= {};
+  return d;
+};
 const week = k => (S.weeks[k] ||= { focus: '', goals: [{ t: '', done: false }, { t: '', done: false }, { t: '', done: false }], review: {} });
 const maxTasks = d => (d.light ? 1 : 3);
 const deadlinesOn = k => S.deadlines.filter(x => k >= x.date && k <= (x.end || x.date));
@@ -572,37 +604,81 @@ function renderDays() {
 
 function dayHTML(k) {
   const d = day(k), p = `days.${k}`, max = maxTasks(d);
+  d.events.sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
+  const filled = d.tasks.filter(x => x.t.trim()), doneN = filled.filter(x => x.done).length;
+  const pct = filled.length ? Math.round(doneN / filled.length * 100) : 0;
   return `
     <div class="day-head">
-      <b>${weekday(k)}</b><span class="date">${fmt(k)}</span>
-      ${k === todayKey() ? `<span class="badge">${t('today')}</span>` : ''}
+      <div class="day-title">
+        <b>${weekday(k)}</b>
+        <span class="date">${fmt(k, { day: 'numeric', month: 'long' })}</span>
+        ${k === todayKey() ? `<span class="badge">${t('today')}</span>` : ''}
+      </div>
       <label class="light-toggle row" title="${t('lightTitle')}">
         <input type="checkbox" data-path="${p}.light" ${d.light ? 'checked' : ''} data-rerender> ${t('lightDay')}
       </label>
     </div>
-    ${deadlinesOn(k).map(x => `<span class="chip">${esc(x.title)}</span>`).join('')}
+    <div class="progress" title="${doneN}/${filled.length}"><span style="width:${pct}%"></span></div>
+    ${deadlinesOn(k).length ? `<div class="chips">${deadlinesOn(k).map(x => `<span class="chip">${esc(x.title)}</span>`).join('')}</div>` : ''}
     ${d.light ? `<div class="light-note">${t('lightNote')}</div>` : ''}
-    <div class="label">${t('focus')}</div>
-    <input type="text" data-path="${p}.focus" value="${esc(d.focus)}" placeholder="${t('onePhrase')}">
-    <div class="label">${t('plan')} · ${d.tasks.length}/${max}</div>
-    ${d.tasks.map((x, i) => `
-      <div class="row task ${x.done ? 'done' : ''}">
-        <input type="checkbox" data-path="${p}.tasks.${i}.done" ${x.done ? 'checked' : ''} data-rerender>
-        <input type="text" data-path="${p}.tasks.${i}.t" value="${esc(x.t)}" placeholder="${t('taskPh')}">
-        <button class="ghost" data-act="move-task" data-day="${k}" data-i="${i}" title="${t('moveTomorrow')}">→</button>
-        <button class="ghost" data-act="del-task" data-day="${k}" data-i="${i}" title="${t('del')}">×</button>
-      </div>`).join('')}
-    <div><button class="ghost" data-act="add-task" data-day="${k}" ${d.tasks.length >= max ? 'disabled' : ''}>${t('addTask')}</button></div>
-    <div class="label">${t('notForget')}</div>
-    <input type="text" data-path="${p}.note" value="${esc(d.note)}" placeholder="${t('notForgetPh')}">
-    <div class="label">${t('selfCare')} <span class="plain">— ${t('optional')}</span></div>
-    <div class="habits">
-      ${HABIT_KEYS.map((f, i) => `<label class="habit"><input type="checkbox" data-path="${p}.habits.${f}" ${d.habits[f] ? 'checked' : ''}> ${t('habits')[i]}</label>`).join('')}
-    </div>
+
+    <section class="sec">
+      <div class="label">${t('focus')}</div>
+      <input type="text" class="day-focus" data-path="${p}.focus" value="${esc(d.focus)}" placeholder="${t('onePhrase')}">
+    </section>
+
+    <section class="sec">
+      <div class="label">${t('schedule')}</div>
+      ${d.events.map((x, i) => `
+        <div class="row event">
+          <input type="time" data-path="${p}.events.${i}.time" value="${esc(x.time)}">
+          <input type="text" data-path="${p}.events.${i}.t" value="${esc(x.t)}" placeholder="${t('eventPh')}">
+          <button class="ghost" data-act="del-event" data-day="${k}" data-i="${i}" title="${t('del')}">×</button>
+        </div>`).join('')}
+      <button class="ghost add" data-act="add-event" data-day="${k}">${t('addEvent')}</button>
+    </section>
+
+    <section class="sec">
+      <div class="label">${t('plan')} · ${d.tasks.length}/${max}</div>
+      ${d.tasks.map((x, i) => `
+        <div class="row task ${x.done ? 'done' : ''}">
+          <input type="checkbox" data-path="${p}.tasks.${i}.done" ${x.done ? 'checked' : ''} data-rerender>
+          <input type="text" data-path="${p}.tasks.${i}.t" value="${esc(x.t)}" placeholder="${t('taskPh')}">
+          <button class="ghost" data-act="move-task" data-day="${k}" data-i="${i}" title="${t('moveTomorrow')}">→</button>
+          <button class="ghost" data-act="del-task" data-day="${k}" data-i="${i}" title="${t('del')}">×</button>
+        </div>`).join('')}
+      <button class="ghost add" data-act="add-task" data-day="${k}" ${d.tasks.length >= max ? 'disabled' : ''}>${t('addTask')}</button>
+    </section>
+
+    <section class="sec">
+      <div class="label">${t('energy')}</div>
+      <div class="energy">
+        ${t('energyLevels').map((l, i) => `<button class="${d.energy === i ? 'on' : ''}" data-act="energy" data-day="${k}" data-i="${i}">${ENERGY_ICONS[i]} ${l}</button>`).join('')}
+      </div>
+      ${d.energy === 0 && !d.light ? `<div class="hint">${t('lightSuggest')}</div>` : ''}
+    </section>
+
+    <section class="sec">
+      <div class="label">${t('notForget')}</div>
+      <input type="text" data-path="${p}.note" value="${esc(d.note)}" placeholder="${t('notForgetPh')}">
+    </section>
+
+    <section class="sec">
+      <div class="label">${t('selfCare')} <span class="plain">— ${t('optional')}</span></div>
+      <div class="habits">
+        ${HABIT_KEYS.map((f, i) => `<label class="habit"><input type="checkbox" data-path="${p}.habits.${f}" ${d.habits[f] ? 'checked' : ''}> ${t('habits')[i]}</label>`).join('')}
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="label">${t('notes')}</div>
+      <textarea data-path="${p}.notes" rows="3" placeholder="${t('notesPh')}">${esc(d.notes)}</textarea>
+    </section>
+
     <span class="spacer"></span>
     <details ${Object.values(d.review).some(Boolean) ? 'open' : ''}>
       <summary>${t('evening')}</summary>
-      ${REVIEW_KEYS.map((f, i) => `<div class="label">${t('review')[i]}</div><textarea data-path="${p}.review.${f}" rows="1">${esc(d.review[f])}</textarea>`).join('')}
+      ${REVIEW_KEYS.map((f, i) => `<div class="label">${t('review')[i]}</div><textarea data-path="${p}.review.${f}" rows="2">${esc(d.review[f])}</textarea>`).join('')}
     </details>`;
 }
 
@@ -681,6 +757,12 @@ document.addEventListener('click', e => {
       break;
     }
     case 'del-task': day(k).tasks.splice(i, 1); save(); rerenderDay(k); break;
+    case 'add-event':
+      day(k).events.push({ time: '', t: '' }); save(); rerenderDay(k);
+      [...document.querySelectorAll(`.day[data-day="${k}"] .event input[type=time]`)].at(-1)?.focus();
+      break;
+    case 'del-event': day(k).events.splice(i, 1); save(); rerenderDay(k); break;
+    case 'energy': { const d = day(k); d.energy = d.energy === i ? null : i; save(); rerenderDay(k); break; }
     case 'move-task': {
       const to = addDays(k, 1), d = day(to);
       if (d.tasks.length >= maxTasks(d)) { alert(t('dayFull', { date: fmt(to), n: d.tasks.length, m: maxTasks(d) })); return; }
