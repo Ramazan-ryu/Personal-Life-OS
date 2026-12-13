@@ -1,43 +1,119 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-mode="auto">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Personal Life OS — Еженедельник</title>
+<title>Personal Life OS</title>
 <style>
   :root {
-    --bg: #f6f5f1; --card: #ffffff; --ink: #1f2328; --muted: #6b6f76; --line: #e4e2dc;
-    --accent: #2f6f5e; --accent-soft: #e3efe9; --warn: #a8572a; --warn-soft: #f7eadf;
-    --today: #2f6f5e; --radius: 12px;
+    --h: 160; --s: 38%;
+    --bg: hsl(var(--h) 18% 96%); --card: #fff; --ink: hsl(var(--h) 10% 13%);
+    --muted: hsl(var(--h) 6% 44%); --line: hsl(var(--h) 12% 88%);
+    --accent: hsl(var(--h) var(--s) 32%); --accent-soft: hsl(var(--h) var(--s) 92%);
+    --warn: #a8572a; --warn-soft: #f7eadf; --radius: 12px;
+  }
+  html[data-mode=dark] {
+    --bg: hsl(var(--h) 10% 9%); --card: hsl(var(--h) 8% 13%); --ink: hsl(var(--h) 8% 90%);
+    --muted: hsl(var(--h) 6% 62%); --line: hsl(var(--h) 8% 22%);
+    --accent: hsl(var(--h) var(--s) 68%); --accent-soft: hsl(var(--h) 22% 20%);
+    --warn: #e3a27a; --warn-soft: #3a2a20;
   }
   @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #16181b; --card: #1f2226; --ink: #e8e6e1; --muted: #9a9ea5; --line: #2e3237;
-      --accent: #7cc4a8; --accent-soft: #23332d; --warn: #e3a27a; --warn-soft: #3a2a20; --today: #7cc4a8;
+    html[data-mode=auto] {
+      --bg: hsl(var(--h) 10% 9%); --card: hsl(var(--h) 8% 13%); --ink: hsl(var(--h) 8% 90%);
+      --muted: hsl(var(--h) 6% 62%); --line: hsl(var(--h) 8% 22%);
+      --accent: hsl(var(--h) var(--s) 68%); --accent-soft: hsl(var(--h) 22% 20%);
+      --warn: #e3a27a; --warn-soft: #3a2a20;
     }
   }
+  /* neon: vivid magenta + cyan with glow; strongest on a dark background */
+  html[data-theme=neon] { --neon2: hsl(185 100% 38%); --glow: 0 0 6px hsl(305 100% 55% / .55), 0 0 16px hsl(305 100% 55% / .3); }
+  html[data-theme=neon][data-mode=dark] {
+    --bg: hsl(255 45% 5%); --card: hsl(255 35% 9%); --ink: hsl(290 30% 94%); --muted: hsl(270 15% 66%);
+    --line: hsl(295 55% 24%); --accent: hsl(305 100% 66%); --accent-soft: hsl(305 70% 16%); --neon2: hsl(180 100% 55%);
+    --warn: hsl(50 100% 60%); --warn-soft: hsl(50 70% 12%);
+  }
+  @media (prefers-color-scheme: dark) {
+    html[data-theme=neon][data-mode=auto] {
+      --bg: hsl(255 45% 5%); --card: hsl(255 35% 9%); --ink: hsl(290 30% 94%); --muted: hsl(270 15% 66%);
+      --line: hsl(295 55% 24%); --accent: hsl(305 100% 66%); --accent-soft: hsl(305 70% 16%); --neon2: hsl(180 100% 55%);
+      --warn: hsl(50 100% 60%); --warn-soft: hsl(50 70% 12%);
+    }
+  }
+  html[data-theme=neon] h1, html[data-theme=neon] .brand { color: var(--accent); text-shadow: var(--glow); }
+  html[data-theme=neon] .day.today { border-color: var(--neon2); box-shadow: 0 0 0 1px var(--neon2), 0 0 18px hsl(185 100% 50% / .35); }
+  html[data-theme=neon] .day.today .badge { background: transparent; color: var(--neon2); border: 1px solid var(--neon2); }
+  html[data-theme=neon] .panel, html[data-theme=neon] .day, html[data-theme=neon] .auth-card { box-shadow: 0 0 14px hsl(305 100% 55% / .12); }
+  html[data-theme=neon] button.primary, html[data-theme=neon] .seg button.on, html[data-theme=neon] .swatch.on { box-shadow: var(--glow); }
+  html[data-theme=neon] input:focus, html[data-theme=neon] textarea:focus, html[data-theme=neon] select:focus { box-shadow: var(--glow); }
+  html[data-theme=neon] .habit:has(input:checked) { color: var(--neon2); border-color: var(--neon2); background: transparent; box-shadow: 0 0 8px hsl(185 100% 50% / .35); }
+  html[data-theme=neon] input[type=checkbox] { accent-color: var(--neon2); }
+  .swatch[data-id=neon] { background: linear-gradient(135deg, hsl(305 100% 55%), hsl(185 100% 50%)) !important; }
+
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body { margin: 0; background: var(--bg); color: var(--ink);
-    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Georgian", "PingFang SC", "Microsoft YaHei", sans-serif; }
   .wrap { max-width: 1280px; margin: 0 auto; padding: 24px 20px 48px; }
-  header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 20px; }
+  header { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 20px; }
   h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
   h1 small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
-  .nav { display: flex; gap: 6px; margin-left: auto; align-items: center; }
-  button { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line);
+  .nav { display: flex; gap: 6px; margin-left: auto; align-items: center; flex-wrap: wrap; }
+  button, select { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line);
     border-radius: 8px; padding: 6px 12px; cursor: pointer; }
-  button:hover { border-color: var(--accent); }
+  button:hover, select:hover { border-color: var(--accent); }
   button:disabled { opacity: .4; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--card); font-weight: 600; }
   button.ghost { background: none; border-color: transparent; padding: 2px 6px; color: var(--muted); }
   button.ghost:hover { color: var(--ink); border-color: var(--line); }
-  input[type=text], input[type=date], textarea { font: inherit; color: inherit; width: 100%;
+  button.link { background: none; border: none; padding: 0; color: var(--accent); }
+  button.danger { color: var(--warn); }
+  input[type=text], input[type=password], input[type=date], textarea { font: inherit; color: inherit; width: 100%;
     background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 4px 6px; }
   input[type=text]:hover, textarea:hover { border-color: var(--line); }
-  input[type=text]:focus, input[type=date]:focus, textarea:focus { outline: none; border-color: var(--accent); background: var(--card); }
+  input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); background: var(--card); }
   textarea { resize: vertical; min-height: 38px; }
   input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; flex: none; }
   .label { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 10px 0 4px; }
+  .label .plain { text-transform: none; letter-spacing: 0; }
 
+  /* settings */
+  .icon-btn { padding: 6px 10px; }
+  .user-chip { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 14px; }
+  .avatar { width: 28px; height: 28px; border-radius: 50%; display: inline-grid; place-items: center; flex: none;
+    background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 13px; }
+  .pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 10; width: 300px; background: var(--card);
+    border: 1px solid var(--line); border-radius: var(--radius); padding: 6px 16px 16px; box-shadow: 0 12px 32px rgb(0 0 0 / .14); }
+  .settings select { width: 100%; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+  .swatch { width: 26px; height: 26px; border-radius: 50%; padding: 0; border: 2px solid var(--card); }
+  .swatch.on { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { flex: 1; border: none; border-radius: 0; padding: 5px 6px; font-size: 13px; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .settings hr { border: none; border-top: 1px solid var(--line); margin: 14px 0 10px; }
+
+  /* auth */
+  .auth { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; }
+  .auth-card { width: min(440px, 100%); background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; position: relative; }
+  .brand { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+  .auth-card h1 { font-size: 24px; margin: 2px 0 18px; }
+  .auth-card h2 { font-size: 17px; margin: 0 0 8px; }
+  .auth-head { display: flex; align-items: flex-start; gap: 8px; }
+  .auth-head > div { flex: 1; }
+  .profile { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; margin-bottom: 8px; }
+  .profile .lock { margin-left: auto; color: var(--muted); font-size: 13px; }
+  .field { margin-bottom: 10px; }
+  .field input[type=text], .field input[type=password] { border-color: var(--line); padding: 8px 10px; }
+  .check { display: flex; align-items: center; gap: 8px; margin: 4px 0 14px; font-size: 14px; }
+  .actions { display: flex; gap: 8px; align-items: center; }
+  .actions .primary { flex: 1; padding: 9px 12px; }
+  .error { color: var(--warn); font-size: 14px; margin: 0 0 10px; }
+  .note { color: var(--muted); font-size: 12.5px; margin: 18px 0 0; }
+  .auth-card .pop { top: 52px; }
+
+  /* planner */
   .top { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 16px; }
   @media (max-width: 860px) { .top { grid-template-columns: 1fr; } }
   .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
@@ -47,19 +123,17 @@
   .row + .row { margin-top: 2px; }
   .done input[type=text] { text-decoration: line-through; color: var(--muted); }
   .stat { color: var(--muted); font-size: 13px; }
-
   .deadline { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px dashed var(--line); }
   .deadline:last-of-type { border-bottom: none; }
   .deadline .when { font-size: 12px; color: var(--warn); background: var(--warn-soft); border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
   .deadline .title { flex: 1; }
   .deadline.past .when { color: var(--muted); background: transparent; }
-  .add-deadline { display: grid; grid-template-columns: 130px 1fr auto; gap: 6px; margin-top: 8px; }
+  .add-deadline { display: grid; grid-template-columns: 140px 1fr auto; gap: 6px; margin-top: 8px; }
   .add-deadline input { border-color: var(--line); }
-
   .days { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
   .day { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; display: flex; flex-direction: column; }
-  .day.today { border-color: var(--today); box-shadow: 0 0 0 1px var(--today); }
-  .day-head { display: flex; align-items: baseline; gap: 8px; }
+  .day.today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .day-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
   .day-head b { font-size: 16px; }
   .day-head .date, .light-toggle { color: var(--muted); white-space: nowrap; }
   .badge { font-size: 11px; border-radius: 999px; padding: 1px 8px; background: var(--accent-soft); color: var(--accent); }
@@ -75,185 +149,466 @@
   summary:hover { color: var(--ink); }
   details .label { margin-top: 8px; }
   .spacer { flex: 1; }
-
   footer { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--muted); font-size: 13px; }
-  footer .spacer { flex: 1; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>Еженедельник <small id="range"></small></h1>
-    <div class="nav">
-      <button data-act="prev" aria-label="Предыдущая неделя">←</button>
-      <button data-act="today">Эта неделя</button>
-      <button data-act="next" aria-label="Следующая неделя">→</button>
-    </div>
-  </header>
-
-  <section class="top">
-    <div class="panel" id="week"></div>
-    <div class="panel" id="deadlines"></div>
-  </section>
-
-  <section class="days" id="days"></section>
-
-  <footer>
-    <span>Данные хранятся только в этом браузере. Время: Баку (Asia/Baku).</span>
-    <span class="spacer"></span>
-    <button data-act="export">Экспорт JSON</button>
-    <button data-act="import">Импорт JSON</button>
-    <input type="file" id="importFile" accept="application/json" hidden>
-  </footer>
+<div id="auth" class="auth" hidden></div>
+<div id="app" hidden>
+  <div class="wrap">
+    <header id="header"></header>
+    <section class="top">
+      <div class="panel" id="week"></div>
+      <div class="panel" id="deadlines"></div>
+    </section>
+    <section class="days" id="days"></section>
+    <footer id="footer"></footer>
+  </div>
 </div>
+<input type="file" id="importFile" accept="application/json" hidden>
 
 <script>
-const KEY = 'plos-weekly-v1';
+// ================= translations =================
+const I18N = {
+  ru: { langName: 'Русский', locale: 'ru-RU',
+    appTitle: 'Еженедельник', prev: 'Предыдущая неделя', next: 'Следующая неделя', thisWeek: 'Эта неделя',
+    week: 'Неделя', weekFocus: 'Главный фокус недели', onePhrase: 'Одна короткая фраза', upToThree: 'До трёх главных результатов', result: 'Результат',
+    weekReview: 'Недельный обзор', wr: ['Основные результаты недели', 'Важное, что не завершено', 'Что переносим, убираем или ставим на паузу'],
+    deadlines: 'Сроки', noDeadlines: 'Подтверждённых сроков нет.', past: 'прошло', now: 'сейчас', tomorrow: 'завтра', inDays: 'через {n} дн.',
+    newDeadline: 'Новый срок (только подтверждённый)', del: 'Удалить', confirmDelDeadline: 'Удалить срок «{t}»?',
+    today: 'сегодня', lightDay: 'лёгкий день', lightTitle: 'Облегчённый план: одно главное дело и отдых', lightNote: 'Минимальный план: одно главное действие и время на восстановление.',
+    focus: 'Главный фокус', plan: 'План', taskPh: 'Конкретный результат и ~длительность', addTask: '+ задача', moveTomorrow: 'Перенести на завтра',
+    notForget: 'Не забыть', notForgetPh: 'Дорога, еда, отдых, документы…', selfCare: 'Забота о себе', optional: 'по желанию',
+    habits: ['Сон 7–9 ч', 'Еда 3 раза', 'Чтение 15 мин', 'Отдых'],
+    evening: 'Вечерний отчёт', review: ['Что получилось?', 'Что не получилось и почему?', 'Что переносим или убираем?', 'Какой один шаг важнее всего завтра?'],
+    stat: 'Задач за неделю: отмечено {d} из {a}.', dayFull: 'На {date} уже {n} из {m} задач. Сначала освободите место.',
+    footer: 'Данные хранятся только в этом браузере. Время: Баку (Asia/Baku).', exp: 'Экспорт JSON', imp: 'Импорт JSON',
+    importConfirm: 'Заменить текущие данные данными из файла?', importFail: 'Не получилось прочитать файл.',
+    signIn: 'Вход', profiles: 'Профили на этом устройстве', noProfiles: 'Профилей пока нет. Создайте первый.', create: 'Создать профиль',
+    name: 'Имя', password: 'Пароль', passwordOpt: 'Пароль (необязательно)', confirmPw: 'Повторите пароль', enter: 'Войти', createBtn: 'Создать',
+    logout: 'Выйти', wrongPw: 'Неверный пароль.', pwMismatch: 'Пароли не совпадают.', nameTaken: 'Такое имя уже есть.', nameReq: 'Введите имя.',
+    remember: 'Запомнить меня', back: 'Назад', delProfile: 'Удалить профиль', confirmDelProfile: 'Удалить профиль «{n}» и все его данные? Это нельзя отменить.',
+    localNote: 'Профили и пароли хранятся только в этом браузере. Это защита от случайного доступа, а не облачный аккаунт.',
+    settings: 'Настройки', language: 'Язык', color: 'Цвет', mode: 'Режим', modes: ['Авто', 'Светлый', 'Тёмный'],
+    themes: ['Лес', 'Океан', 'Лаванда', 'Закат', 'Роза', 'Песок', 'Графит', 'Неон'] },
+  en: { langName: 'English', locale: 'en-GB',
+    appTitle: 'Weekly Planner', prev: 'Previous week', next: 'Next week', thisWeek: 'This week',
+    week: 'Week', weekFocus: 'Main focus of the week', onePhrase: 'One short phrase', upToThree: 'Up to three key results', result: 'Result',
+    weekReview: 'Weekly review', wr: ['Key results of the week', 'Important things not finished', 'What to move, drop or pause'],
+    deadlines: 'Deadlines', noDeadlines: 'No confirmed deadlines.', past: 'passed', now: 'now', tomorrow: 'tomorrow', inDays: 'in {n} days',
+    newDeadline: 'New deadline (confirmed only)', del: 'Delete', confirmDelDeadline: 'Delete deadline “{t}”?',
+    today: 'today', lightDay: 'light day', lightTitle: 'Light plan: one main thing and rest', lightNote: 'Minimal plan: one main action and time to recover.',
+    focus: 'Main focus', plan: 'Plan', taskPh: 'Concrete result and ~duration', addTask: '+ task', moveTomorrow: 'Move to tomorrow',
+    notForget: "Don't forget", notForgetPh: 'Commute, meals, rest, documents…', selfCare: 'Self-care', optional: 'optional',
+    habits: ['Sleep 7–9 h', '3 meals', 'Read 15 min', 'Rest'],
+    evening: 'Evening review', review: ['What went well?', "What didn't work and why?", 'What do we move or drop?', 'What is the one most important step tomorrow?'],
+    stat: 'Tasks this week: {d} of {a} checked.', dayFull: '{date} already has {n} of {m} tasks. Free up a slot first.',
+    footer: 'Data is stored only in this browser. Time zone: Baku (Asia/Baku).', exp: 'Export JSON', imp: 'Import JSON',
+    importConfirm: 'Replace current data with data from the file?', importFail: "Couldn't read the file.",
+    signIn: 'Sign in', profiles: 'Profiles on this device', noProfiles: 'No profiles yet. Create the first one.', create: 'Create profile',
+    name: 'Name', password: 'Password', passwordOpt: 'Password (optional)', confirmPw: 'Repeat password', enter: 'Sign in', createBtn: 'Create',
+    logout: 'Sign out', wrongPw: 'Wrong password.', pwMismatch: "Passwords don't match.", nameTaken: 'This name is already taken.', nameReq: 'Enter a name.',
+    remember: 'Remember me', back: 'Back', delProfile: 'Delete profile', confirmDelProfile: 'Delete profile “{n}” and all its data? This cannot be undone.',
+    localNote: 'Profiles and passwords are stored only in this browser. This guards against casual access; it is not a cloud account.',
+    settings: 'Settings', language: 'Language', color: 'Color', mode: 'Mode', modes: ['Auto', 'Light', 'Dark'],
+    themes: ['Forest', 'Ocean', 'Lavender', 'Sunset', 'Rose', 'Sand', 'Graphite', 'Neon'] },
+  fr: { langName: 'Français', locale: 'fr-FR',
+    appTitle: 'Agenda de la semaine', prev: 'Semaine précédente', next: 'Semaine suivante', thisWeek: 'Cette semaine',
+    week: 'Semaine', weekFocus: 'Objectif principal de la semaine', onePhrase: 'Une phrase courte', upToThree: "Jusqu'à trois résultats clés", result: 'Résultat',
+    weekReview: 'Bilan de la semaine', wr: ['Principaux résultats de la semaine', 'Ce qui reste important et inachevé', 'Ce qu’on reporte, supprime ou met en pause'],
+    deadlines: 'Échéances', noDeadlines: 'Aucune échéance confirmée.', past: 'passé', now: 'maintenant', tomorrow: 'demain', inDays: 'dans {n} j',
+    newDeadline: 'Nouvelle échéance (confirmée uniquement)', del: 'Supprimer', confirmDelDeadline: 'Supprimer l’échéance « {t} » ?',
+    today: "aujourd'hui", lightDay: 'journée légère', lightTitle: 'Plan allégé : une seule priorité et du repos', lightNote: 'Plan minimal : une action principale et du temps pour récupérer.',
+    focus: 'Objectif principal', plan: 'Plan', taskPh: 'Résultat concret et ~durée', addTask: '+ tâche', moveTomorrow: 'Reporter à demain',
+    notForget: 'Ne pas oublier', notForgetPh: 'Trajet, repas, repos, documents…', selfCare: 'Prendre soin de soi', optional: 'facultatif',
+    habits: ['Sommeil 7–9 h', '3 repas', 'Lecture 15 min', 'Repos'],
+    evening: 'Bilan du soir', review: ["Qu'est-ce qui a marché ?", "Qu'est-ce qui n'a pas marché et pourquoi ?", 'Que reporte-t-on ou supprime-t-on ?', 'Quelle est l’étape la plus importante demain ?'],
+    stat: 'Tâches de la semaine : {d} sur {a} cochées.', dayFull: 'Le {date} a déjà {n} tâches sur {m}. Libérez d’abord une place.',
+    footer: 'Les données sont stockées uniquement dans ce navigateur. Fuseau : Bakou (Asia/Baku).', exp: 'Exporter JSON', imp: 'Importer JSON',
+    importConfirm: 'Remplacer les données actuelles par celles du fichier ?', importFail: 'Impossible de lire le fichier.',
+    signIn: 'Connexion', profiles: 'Profils sur cet appareil', noProfiles: 'Aucun profil pour l’instant. Créez le premier.', create: 'Créer un profil',
+    name: 'Nom', password: 'Mot de passe', passwordOpt: 'Mot de passe (facultatif)', confirmPw: 'Répéter le mot de passe', enter: 'Se connecter', createBtn: 'Créer',
+    logout: 'Se déconnecter', wrongPw: 'Mot de passe incorrect.', pwMismatch: 'Les mots de passe ne correspondent pas.', nameTaken: 'Ce nom est déjà pris.', nameReq: 'Saisissez un nom.',
+    remember: 'Se souvenir de moi', back: 'Retour', delProfile: 'Supprimer le profil', confirmDelProfile: 'Supprimer le profil « {n} » et toutes ses données ? Action irréversible.',
+    localNote: 'Les profils et mots de passe sont stockés uniquement dans ce navigateur. C’est une protection contre un accès fortuit, pas un compte en ligne.',
+    settings: 'Réglages', language: 'Langue', color: 'Couleur', mode: 'Mode', modes: ['Auto', 'Clair', 'Sombre'],
+    themes: ['Forêt', 'Océan', 'Lavande', 'Couchant', 'Rose', 'Sable', 'Graphite', 'Néon'] },
+  de: { langName: 'Deutsch', locale: 'de-DE',
+    appTitle: 'Wochenplaner', prev: 'Vorherige Woche', next: 'Nächste Woche', thisWeek: 'Diese Woche',
+    week: 'Woche', weekFocus: 'Hauptfokus der Woche', onePhrase: 'Ein kurzer Satz', upToThree: 'Bis zu drei Hauptergebnisse', result: 'Ergebnis',
+    weekReview: 'Wochenrückblick', wr: ['Wichtigste Ergebnisse der Woche', 'Wichtiges, das offen geblieben ist', 'Was verschieben, streichen oder pausieren wir?'],
+    deadlines: 'Termine', noDeadlines: 'Keine bestätigten Termine.', past: 'vorbei', now: 'jetzt', tomorrow: 'morgen', inDays: 'in {n} Tagen',
+    newDeadline: 'Neuer Termin (nur bestätigte)', del: 'Löschen', confirmDelDeadline: 'Termin „{t}“ löschen?',
+    today: 'heute', lightDay: 'leichter Tag', lightTitle: 'Leichter Plan: eine Hauptsache und Erholung', lightNote: 'Minimalplan: eine Hauptaufgabe und Zeit zur Erholung.',
+    focus: 'Hauptfokus', plan: 'Plan', taskPh: 'Konkretes Ergebnis und ~Dauer', addTask: '+ Aufgabe', moveTomorrow: 'Auf morgen verschieben',
+    notForget: 'Nicht vergessen', notForgetPh: 'Weg, Essen, Pausen, Unterlagen…', selfCare: 'Selbstfürsorge', optional: 'optional',
+    habits: ['Schlaf 7–9 h', '3 Mahlzeiten', 'Lesen 15 Min.', 'Erholung'],
+    evening: 'Abendrückblick', review: ['Was hat geklappt?', 'Was hat nicht geklappt und warum?', 'Was verschieben oder streichen wir?', 'Welcher eine Schritt ist morgen am wichtigsten?'],
+    stat: 'Aufgaben der Woche: {d} von {a} erledigt.', dayFull: 'Am {date} sind schon {n} von {m} Aufgaben geplant. Bitte zuerst Platz schaffen.',
+    footer: 'Daten werden nur in diesem Browser gespeichert. Zeitzone: Baku (Asia/Baku).', exp: 'JSON exportieren', imp: 'JSON importieren',
+    importConfirm: 'Aktuelle Daten durch die Datei ersetzen?', importFail: 'Datei konnte nicht gelesen werden.',
+    signIn: 'Anmelden', profiles: 'Profile auf diesem Gerät', noProfiles: 'Noch keine Profile. Lege das erste an.', create: 'Profil anlegen',
+    name: 'Name', password: 'Passwort', passwordOpt: 'Passwort (optional)', confirmPw: 'Passwort wiederholen', enter: 'Anmelden', createBtn: 'Anlegen',
+    logout: 'Abmelden', wrongPw: 'Falsches Passwort.', pwMismatch: 'Passwörter stimmen nicht überein.', nameTaken: 'Dieser Name ist schon vergeben.', nameReq: 'Bitte einen Namen eingeben.',
+    remember: 'Angemeldet bleiben', back: 'Zurück', delProfile: 'Profil löschen', confirmDelProfile: 'Profil „{n}“ mit allen Daten löschen? Das lässt sich nicht rückgängig machen.',
+    localNote: 'Profile und Passwörter werden nur in diesem Browser gespeichert. Das schützt vor zufälligem Zugriff, ist aber kein Online-Konto.',
+    settings: 'Einstellungen', language: 'Sprache', color: 'Farbe', mode: 'Modus', modes: ['Auto', 'Hell', 'Dunkel'],
+    themes: ['Wald', 'Ozean', 'Lavendel', 'Abendrot', 'Rose', 'Sand', 'Graphit', 'Neon'] },
+  ka: { langName: 'ქართული', locale: 'ka-GE',
+    // some browsers ship without Georgian date names, so they are spelled out here
+    dayNames: ['ორშაბათი', 'სამშაბათი', 'ოთხშაბათი', 'ხუთშაბათი', 'პარასკევი', 'შაბათი', 'კვირა'],
+    monthsShort: ['იან', 'თებ', 'მარ', 'აპრ', 'მაი', 'ივნ', 'ივლ', 'აგვ', 'სექ', 'ოქტ', 'ნოე', 'დეკ'],
+    monthsLong: ['იანვარი', 'თებერვალი', 'მარტი', 'აპრილი', 'მაისი', 'ივნისი', 'ივლისი', 'აგვისტო', 'სექტემბერი', 'ოქტომბერი', 'ნოემბერი', 'დეკემბერი'],
+    appTitle: 'კვირის გეგმა', prev: 'წინა კვირა', next: 'შემდეგი კვირა', thisWeek: 'ეს კვირა',
+    week: 'კვირა', weekFocus: 'კვირის მთავარი ფოკუსი', onePhrase: 'ერთი მოკლე ფრაზა', upToThree: 'სამამდე მთავარი შედეგი', result: 'შედეგი',
+    weekReview: 'კვირის მიმოხილვა', wr: ['კვირის მთავარი შედეგები', 'მნიშვნელოვანი, რაც დაუსრულებელია', 'რას გადავდებთ, მოვხსნით ან შევაჩერებთ'],
+    deadlines: 'ვადები', noDeadlines: 'დადასტურებული ვადები არ არის.', past: 'გავიდა', now: 'ახლა', tomorrow: 'ხვალ', inDays: '{n} დღეში',
+    newDeadline: 'ახალი ვადა (მხოლოდ დადასტურებული)', del: 'წაშლა', confirmDelDeadline: 'წავშალოთ ვადა „{t}“?',
+    today: 'დღეს', lightDay: 'მსუბუქი დღე', lightTitle: 'მსუბუქი გეგმა: ერთი მთავარი საქმე და დასვენება', lightNote: 'მინიმალური გეგმა: ერთი მთავარი მოქმედება და დრო აღდგენისთვის.',
+    focus: 'მთავარი ფოკუსი', plan: 'გეგმა', taskPh: 'კონკრეტული შედეგი და ~ხანგრძლივობა', addTask: '+ დავალება', moveTomorrow: 'ხვალისთვის გადატანა',
+    notForget: 'არ დაგავიწყდეს', notForgetPh: 'გზა, საჭმელი, დასვენება, დოკუმენტები…', selfCare: 'საკუთარ თავზე ზრუნვა', optional: 'სურვილისამებრ',
+    habits: ['ძილი 7–9 სთ', '3-ჯერ ჭამა', 'კითხვა 15 წთ', 'დასვენება'],
+    evening: 'საღამოს ანგარიში', review: ['რა გამოვიდა?', 'რა არ გამოვიდა და რატომ?', 'რას გადავიტანთ ან მოვხსნით?', 'რომელია ხვალის ყველაზე მნიშვნელოვანი ნაბიჯი?'],
+    stat: 'კვირის დავალებები: მონიშნულია {d} / {a}.', dayFull: '{date}-ზე უკვე {n} / {m} დავალებაა. ჯერ ადგილი გაათავისუფლე.',
+    footer: 'მონაცემები ინახება მხოლოდ ამ ბრაუზერში. დრო: ბაქო (Asia/Baku).', exp: 'JSON ექსპორტი', imp: 'JSON იმპორტი',
+    importConfirm: 'შევცვალოთ მიმდინარე მონაცემები ფაილის მონაცემებით?', importFail: 'ფაილის წაკითხვა ვერ მოხერხდა.',
+    signIn: 'შესვლა', profiles: 'პროფილები ამ მოწყობილობაზე', noProfiles: 'პროფილები ჯერ არ არის. შექმენი პირველი.', create: 'პროფილის შექმნა',
+    name: 'სახელი', password: 'პაროლი', passwordOpt: 'პაროლი (არასავალდებულო)', confirmPw: 'გაიმეორე პაროლი', enter: 'შესვლა', createBtn: 'შექმნა',
+    logout: 'გასვლა', wrongPw: 'არასწორი პაროლი.', pwMismatch: 'პაროლები არ ემთხვევა.', nameTaken: 'ეს სახელი უკვე დაკავებულია.', nameReq: 'შეიყვანე სახელი.',
+    remember: 'დამიმახსოვრე', back: 'უკან', delProfile: 'პროფილის წაშლა', confirmDelProfile: 'წავშალოთ პროფილი „{n}“ და მისი ყველა მონაცემი? ამის გაუქმება შეუძლებელია.',
+    localNote: 'პროფილები და პაროლები ინახება მხოლოდ ამ ბრაუზერში. ეს იცავს შემთხვევითი წვდომისგან, მაგრამ ღრუბლოვანი ანგარიში არ არის.',
+    settings: 'პარამეტრები', language: 'ენა', color: 'ფერი', mode: 'რეჟიმი', modes: ['ავტო', 'ნათელი', 'მუქი'],
+    themes: ['ტყე', 'ოკეანე', 'ლავანდა', 'მზის ჩასვლა', 'ვარდი', 'ქვიშა', 'გრაფიტი', 'ნეონი'] },
+  tr: { langName: 'Türkçe', locale: 'tr-TR',
+    appTitle: 'Haftalık Planlayıcı', prev: 'Önceki hafta', next: 'Sonraki hafta', thisWeek: 'Bu hafta',
+    week: 'Hafta', weekFocus: 'Haftanın ana odağı', onePhrase: 'Kısa bir cümle', upToThree: 'En fazla üç ana sonuç', result: 'Sonuç',
+    weekReview: 'Haftalık değerlendirme', wr: ['Haftanın ana sonuçları', 'Tamamlanmayan önemli işler', 'Neyi erteliyor, çıkarıyor veya durduruyoruz?'],
+    deadlines: 'Son tarihler', noDeadlines: 'Onaylanmış son tarih yok.', past: 'geçti', now: 'şimdi', tomorrow: 'yarın', inDays: '{n} gün sonra',
+    newDeadline: 'Yeni son tarih (yalnızca onaylı)', del: 'Sil', confirmDelDeadline: '“{t}” son tarihi silinsin mi?',
+    today: 'bugün', lightDay: 'hafif gün', lightTitle: 'Hafif plan: tek ana iş ve dinlenme', lightNote: 'Asgari plan: tek ana eylem ve toparlanma zamanı.',
+    focus: 'Ana odak', plan: 'Plan', taskPh: 'Somut sonuç ve ~süre', addTask: '+ görev', moveTomorrow: 'Yarına taşı',
+    notForget: 'Unutma', notForgetPh: 'Yol, yemek, dinlenme, belgeler…', selfCare: 'Kendine bakım', optional: 'isteğe bağlı',
+    habits: ['Uyku 7–9 sa', '3 öğün', 'Okuma 15 dk', 'Dinlenme'],
+    evening: 'Akşam değerlendirmesi', review: ['Ne iyi gitti?', 'Ne olmadı ve neden?', 'Neyi taşıyor veya çıkarıyoruz?', 'Yarın en önemli tek adım ne?'],
+    stat: 'Haftanın görevleri: {a} görevden {d} tanesi işaretli.', dayFull: '{date} için zaten {n}/{m} görev var. Önce yer aç.',
+    footer: 'Veriler yalnızca bu tarayıcıda saklanır. Saat dilimi: Bakü (Asia/Baku).', exp: 'JSON dışa aktar', imp: 'JSON içe aktar',
+    importConfirm: 'Mevcut veriler dosyadaki verilerle değiştirilsin mi?', importFail: 'Dosya okunamadı.',
+    signIn: 'Giriş', profiles: 'Bu cihazdaki profiller', noProfiles: 'Henüz profil yok. İlkini oluştur.', create: 'Profil oluştur',
+    name: 'Ad', password: 'Şifre', passwordOpt: 'Şifre (isteğe bağlı)', confirmPw: 'Şifreyi tekrarla', enter: 'Giriş yap', createBtn: 'Oluştur',
+    logout: 'Çıkış', wrongPw: 'Yanlış şifre.', pwMismatch: 'Şifreler eşleşmiyor.', nameTaken: 'Bu ad zaten kullanılıyor.', nameReq: 'Bir ad gir.',
+    remember: 'Beni hatırla', back: 'Geri', delProfile: 'Profili sil', confirmDelProfile: '“{n}” profili ve tüm verileri silinsin mi? Bu geri alınamaz.',
+    localNote: 'Profiller ve şifreler yalnızca bu tarayıcıda saklanır. Bu, rastgele erişime karşı bir korumadır; çevrimiçi hesap değildir.',
+    settings: 'Ayarlar', language: 'Dil', color: 'Renk', mode: 'Mod', modes: ['Otomatik', 'Açık', 'Koyu'],
+    themes: ['Orman', 'Okyanus', 'Lavanta', 'Gün batımı', 'Gül', 'Kum', 'Grafit', 'Neon'] },
+  zh: { langName: '中文', locale: 'zh-CN',
+    appTitle: '周计划', prev: '上一周', next: '下一周', thisWeek: '本周',
+    week: '本周', weekFocus: '本周主要重点', onePhrase: '一句简短的话', upToThree: '最多三个关键成果', result: '成果',
+    weekReview: '每周回顾', wr: ['本周主要成果', '尚未完成的重要事项', '要推迟、删除或暂停的事项'],
+    deadlines: '截止日期', noDeadlines: '暂无已确认的截止日期。', past: '已过', now: '现在', tomorrow: '明天', inDays: '{n} 天后',
+    newDeadline: '新的截止日期（仅限已确认）', del: '删除', confirmDelDeadline: '删除截止日期“{t}”？',
+    today: '今天', lightDay: '轻松日', lightTitle: '轻量计划：一件主要的事加休息', lightNote: '最小计划：一个主要行动，再留出恢复时间。',
+    focus: '主要重点', plan: '计划', taskPh: '具体成果和大约时长', addTask: '+ 任务', moveTomorrow: '移到明天',
+    notForget: '别忘了', notForgetPh: '路程、吃饭、休息、证件……', selfCare: '照顾自己', optional: '可选',
+    habits: ['睡眠 7–9 小时', '一日三餐', '阅读 15 分钟', '休息'],
+    evening: '晚间回顾', review: ['今天做成了什么？', '什么没做成，为什么？', '哪些要推迟或删除？', '明天最重要的一步是什么？'],
+    stat: '本周任务：已勾选 {d} / {a}。', dayFull: '{date} 已有 {n}/{m} 个任务。请先腾出位置。',
+    footer: '数据只保存在此浏览器中。时区：巴库 (Asia/Baku)。', exp: '导出 JSON', imp: '导入 JSON',
+    importConfirm: '用文件中的数据替换当前数据？', importFail: '无法读取文件。',
+    signIn: '登录', profiles: '此设备上的个人资料', noProfiles: '还没有个人资料。请创建第一个。', create: '创建个人资料',
+    name: '名字', password: '密码', passwordOpt: '密码（可选）', confirmPw: '再次输入密码', enter: '登录', createBtn: '创建',
+    logout: '退出', wrongPw: '密码错误。', pwMismatch: '两次密码不一致。', nameTaken: '此名字已被使用。', nameReq: '请输入名字。',
+    remember: '记住我', back: '返回', delProfile: '删除个人资料', confirmDelProfile: '删除个人资料“{n}”及其所有数据？此操作无法撤销。',
+    localNote: '个人资料和密码只保存在此浏览器中。这只能防止他人随意查看，并不是云端账户。',
+    settings: '设置', language: '语言', color: '颜色', mode: '模式', modes: ['自动', '浅色', '深色'],
+    themes: ['森林', '海洋', '薰衣草', '日落', '玫瑰', '沙色', '石墨', '霓虹'] },
+};
+// [id, hue, saturation]
+const THEMES = [['forest', 160, 38], ['ocean', 208, 62], ['lavender', 262, 45], ['sunset', 20, 72], ['rose', 340, 55], ['sand', 38, 45], ['graphite', 220, 8], ['neon', 305, 100]];
+const MODES = ['auto', 'light', 'dark'];
+const HABIT_KEYS = ['sleep', 'food', 'read', 'rest'];
+const REVIEW_KEYS = ['done', 'blocked', 'move', 'next'];
+const WEEK_REVIEW_KEYS = ['done', 'open', 'move'];
 const TZ = 'Asia/Baku';
-const DAY_NAMES = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
-const HABITS = [
-  ['sleep', 'Сон 7–9 ч'],
-  ['food', 'Еда 3 раза'],
-  ['read', 'Чтение 15 мин'],
-  ['rest', 'Отдых'],
-];
-const REVIEW = [
-  ['done', 'Что получилось?'],
-  ['blocked', 'Что не получилось и почему?'],
-  ['move', 'Что переносим или убираем?'],
-  ['next', 'Какой один шаг важнее всего завтра?'],
-];
-const WEEK_REVIEW = [
-  ['done', 'Основные результаты недели'],
-  ['open', 'Важное, что не завершено'],
-  ['move', 'Что переносим, убираем или ставим на паузу'],
-];
 
-// ---------- dates (all keys are YYYY-MM-DD in Baku time) ----------
+// ================= storage =================
+const ls = {
+  get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
+};
+const guessLang = () => { const l = (navigator.language || 'ru').slice(0, 2); return I18N[l] ? l : 'ru'; };
+let P = Object.assign({ lang: guessLang(), theme: 'forest', mode: 'auto' }, ls.get('plos-prefs', {}));
+const users = () => ls.get('plos-users', []);
+const saveUsers = u => ls.set('plos-users', u);
+let me = null;          // current user
+let S = null;           // current user's planner data
+let showSettings = false;
+
+const L = () => I18N[P.lang] || I18N.ru;
+const t = (k, vars) => { let s = L()[k] ?? I18N.en[k] ?? k; if (vars && typeof s === 'string') s = s.replace(/\{(\w+)\}/g, (_, v) => vars[v]); return s; };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function applyPrefs() {
+  const [, h, s] = THEMES.find(x => x[0] === P.theme) || THEMES[0];
+  const root = document.documentElement;
+  root.style.setProperty('--h', h);
+  root.style.setProperty('--s', s + '%');
+  root.dataset.mode = P.mode;
+  root.dataset.theme = P.theme;
+  root.lang = P.lang;
+  document.title = `${t('appTitle')} · Personal Life OS`;
+}
+function setPref(k, v) {
+  P[k] = v;
+  ls.set('plos-prefs', P);
+  if (me) { const u = users(); const x = u.find(x => x.id === me.id); if (x) { x.prefs = { ...P }; saveUsers(u); } }
+  applyPrefs();
+  me ? renderApp() : renderAuth();
+}
+
+// ================= dates (keys are YYYY-MM-DD in Baku time) =================
 const todayKey = () => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const toDate = k => new Date(k + 'T00:00:00Z');
 const addDays = (k, n) => { const d = toDate(k); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const mondayOf = k => addDays(k, -((toDate(k).getUTCDay() + 6) % 7));
-const fmt = (k, opts = { day: 'numeric', month: 'short' }) => toDate(k).toLocaleDateString('ru-RU', { ...opts, timeZone: 'UTC' });
+const fmt = (k, opts = { day: 'numeric', month: 'short' }) => {
+  const d = toDate(k), l = L();
+  if (l.monthsShort) return `${d.getUTCDate()} ${(opts.month === 'long' ? l.monthsLong : l.monthsShort)[d.getUTCMonth()]}${opts.year ? ' ' + d.getUTCFullYear() : ''}`;
+  return d.toLocaleDateString(l.locale, { ...opts, timeZone: 'UTC' });
+};
+const weekday = k => {
+  if (L().dayNames) return L().dayNames[(toDate(k).getUTCDay() + 6) % 7];
+  const s = toDate(k).toLocaleDateString(L().locale, { weekday: 'long', timeZone: 'UTC' });
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
 const daysBetween = (a, b) => Math.round((toDate(b) - toDate(a)) / 86400000);
+const isKey = s => /^\d{4}-\d{2}-\d{2}$/.test(s);
+let weekStart = mondayOf(isKey(location.hash.slice(1)) ? location.hash.slice(1) : todayKey());
 
-// ---------- state ----------
-function load() {
-  const base = { days: {}, weeks: {}, deadlines: [{ date: '2026-12-14', end: '2026-12-16', title: 'RHCSA — экзаменационное окно' }] };
-  try { return Object.assign(base, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { return base; }
+// ================= auth =================
+let authView = 'list', authPick = null, authError = '';
+
+async function hashPw(salt, pw) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pw));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
-let S = load();
-const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const randomId = () => [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join('');
+const initial = n => (n.trim()[0] || '?').toUpperCase();
+
+function settingsHTML() {
+  return `<div class="pop settings">
+    <div class="label">${t('language')}</div>
+    <select data-pref="lang">${Object.entries(I18N).map(([k, v]) => `<option value="${k}" ${k === P.lang ? 'selected' : ''}>${v.langName}</option>`).join('')}</select>
+    <div class="label">${t('color')} · <span class="plain">${t('themes')[THEMES.findIndex(x => x[0] === P.theme)]}</span></div>
+    <div class="swatches">${THEMES.map(([id, h, s], i) => `<button class="swatch ${P.theme === id ? 'on' : ''}" data-act="theme" data-id="${id}" title="${t('themes')[i]}" aria-label="${t('themes')[i]}" style="background:hsl(${h} ${s}% 45%)"></button>`).join('')}</div>
+    <div class="label">${t('mode')}</div>
+    <div class="seg">${MODES.map((m, i) => `<button data-act="mode" data-id="${m}" class="${P.mode === m ? 'on' : ''}">${t('modes')[i]}</button>`).join('')}</div>
+    ${me ? `<hr><button class="ghost danger" data-act="del-profile">${t('delProfile')}</button>` : ''}
+  </div>`;
+}
+
+function renderAuth() {
+  const list = users();
+  if (!list.length) authView = 'create';
+  const pick = list.find(u => u.id === authPick);
+  if (authView === 'login' && !pick) authView = 'list';
+  let body = '';
+  if (authView === 'list') {
+    body = `<h2>${t('signIn')}</h2><div class="label">${t('profiles')}</div>
+      ${list.map(u => `<button class="profile" data-act="pick" data-id="${u.id}"><span class="avatar">${esc(initial(u.name))}</span>${esc(u.name)}${u.hash ? '<span class="lock">🔒</span>' : ''}</button>`).join('')}
+      <button class="link" data-act="to-create">+ ${t('create')}</button>`;
+  } else if (authView === 'login') {
+    body = `<form data-form="login">
+      <div class="row" style="margin-bottom:14px"><span class="avatar">${esc(initial(pick.name))}</span><b>${esc(pick.name)}</b></div>
+      ${pick.hash ? `<div class="field"><input type="password" name="pw" placeholder="${t('password')}" autocomplete="current-password" autofocus></div>` : ''}
+      <label class="check"><input type="checkbox" name="remember"> ${t('remember')}</label>
+      ${authError ? `<p class="error">${authError}</p>` : ''}
+      <div class="actions"><button type="button" data-act="to-list">${t('back')}</button><button class="primary" type="submit">${t('enter')}</button></div>
+    </form>`;
+  } else {
+    body = `<form data-form="create"><h2>${t('create')}</h2>
+      ${list.length ? '' : `<p class="stat" style="margin-top:0">${t('noProfiles')}</p>`}
+      <div class="field"><input type="text" name="name" placeholder="${t('name')}" autocomplete="username" maxlength="40" autofocus></div>
+      <div class="field"><input type="password" name="pw" placeholder="${t('passwordOpt')}" autocomplete="new-password"></div>
+      <div class="field"><input type="password" name="pw2" placeholder="${t('confirmPw')}" autocomplete="new-password"></div>
+      <label class="check"><input type="checkbox" name="remember" checked> ${t('remember')}</label>
+      ${authError ? `<p class="error">${authError}</p>` : ''}
+      <div class="actions">${list.length ? `<button type="button" data-act="to-list">${t('back')}</button>` : ''}<button class="primary" type="submit">${t('createBtn')}</button></div>
+    </form>`;
+  }
+  const el = document.getElementById('auth');
+  el.innerHTML = `<div class="auth-card">
+    <div class="auth-head"><div><div class="brand">Personal Life OS</div><h1>${t('appTitle')}</h1></div>
+      <button class="icon-btn" data-act="settings" title="${t('settings')}" aria-label="${t('settings')}">⚙︎</button></div>
+    ${showSettings ? settingsHTML() : ''}
+    ${body}
+    <p class="note">${t('localNote')}</p>
+  </div>`;
+  el.querySelector('[autofocus]')?.focus();
+}
+
+async function onAuthSubmit(form) {
+  const f = new FormData(form), list = users();
+  authError = '';
+  if (form.dataset.form === 'create') {
+    const name = (f.get('name') || '').trim(), pw = f.get('pw') || '', pw2 = f.get('pw2') || '';
+    if (!name) authError = t('nameReq');
+    else if (list.some(u => u.name.toLowerCase() === name.toLowerCase())) authError = t('nameTaken');
+    else if (pw !== pw2) authError = t('pwMismatch');
+    if (authError) return renderAuth();
+    const salt = randomId();
+    const u = { id: randomId(), name, salt, hash: pw ? await hashPw(salt, pw) : null, prefs: { ...P } };
+    // first profile adopts data from the earlier single-user version, if any
+    const legacy = localStorage.getItem('plos-weekly-v1');
+    if (!list.length && legacy) { localStorage.setItem('plos-data:' + u.id, legacy); localStorage.removeItem('plos-weekly-v1'); }
+    saveUsers([...list, u]);
+    signIn(u, f.get('remember') === 'on');
+  } else {
+    const u = list.find(x => x.id === authPick);
+    if (u.hash && (await hashPw(u.salt, f.get('pw') || '')) !== u.hash) { authError = t('wrongPw'); return renderAuth(); }
+    signIn(u, f.get('remember') === 'on');
+  }
+}
+
+function signIn(u, remember) {
+  sessionStorage.setItem('plos-session', u.id);
+  if (remember) localStorage.setItem('plos-remember', u.id); else localStorage.removeItem('plos-remember');
+  me = u; showSettings = false; authError = '';
+  if (u.prefs) { P = Object.assign(P, u.prefs); ls.set('plos-prefs', P); }
+  S = Object.assign({ days: {}, weeks: {}, deadlines: [] }, ls.get('plos-data:' + u.id, {}));
+  weekStart = mondayOf(todayKey());
+  applyPrefs();
+  document.getElementById('auth').hidden = true;
+  document.getElementById('app').hidden = false;
+  renderApp();
+}
+
+function signOut() {
+  sessionStorage.removeItem('plos-session');
+  localStorage.removeItem('plos-remember');
+  me = null; S = null; showSettings = false; authView = 'list'; authPick = null;
+  history.replaceState(null, '', location.pathname);
+  document.getElementById('app').hidden = true;
+  document.getElementById('auth').hidden = false;
+  renderAuth();
+}
+
+// ================= planner =================
+const save = () => ls.set('plos-data:' + me.id, S);
 const day = k => (S.days[k] ||= { focus: '', tasks: [], note: '', habits: {}, light: false, review: {} });
 const week = k => (S.weeks[k] ||= { focus: '', goals: [{ t: '', done: false }, { t: '', done: false }, { t: '', done: false }], review: {} });
-
-let weekStart = mondayOf(/^\d{4}-\d{2}-\d{2}$/.test(location.hash.slice(1)) ? location.hash.slice(1) : todayKey());
-
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const maxTasks = d => (d.light ? 1 : 3);
 const deadlinesOn = k => S.deadlines.filter(x => k >= x.date && k <= (x.end || x.date));
 
-// ---------- render ----------
-function render() {
+function renderApp() {
   const end = addDays(weekStart, 6);
-  document.getElementById('range').textContent = `${fmt(weekStart)} — ${fmt(end, { day: 'numeric', month: 'long', year: 'numeric' })}`;
   if (location.hash.slice(1) !== weekStart) history.replaceState(null, '', '#' + weekStart);
-  renderWeek();
-  renderDeadlines();
-  renderDays();
+  document.getElementById('header').innerHTML = `
+    <h1>${t('appTitle')} <small>${fmt(weekStart)} — ${fmt(end, { day: 'numeric', month: 'long', year: 'numeric' })}</small></h1>
+    <div class="nav">
+      <button data-act="prev" aria-label="${t('prev')}" title="${t('prev')}">←</button>
+      <button data-act="today">${t('thisWeek')}</button>
+      <button data-act="next" aria-label="${t('next')}" title="${t('next')}">→</button>
+      <span class="user-chip"><span class="avatar">${esc(initial(me.name))}</span>${esc(me.name)}</span>
+      <button class="icon-btn" data-act="settings" title="${t('settings')}" aria-label="${t('settings')}">⚙︎</button>
+      <button data-act="logout">${t('logout')}</button>
+    </div>
+    ${showSettings ? settingsHTML() : ''}`;
+  document.getElementById('footer').innerHTML = `
+    <span>${t('footer')}</span><span class="spacer"></span>
+    <button data-act="export">${t('exp')}</button><button data-act="import">${t('imp')}</button>`;
+  renderWeek(); renderDeadlines(); renderDays();
 }
 
 function renderWeek() {
   const w = week(weekStart), p = `weeks.${weekStart}`;
   document.getElementById('week').innerHTML = `
-    <h2>Неделя</h2>
-    <div class="label">Главный фокус недели</div>
-    <input type="text" class="focus-input" data-path="${p}.focus" value="${esc(w.focus)}" placeholder="Одна короткая фраза">
-    <div class="label">До трёх главных результатов</div>
+    <h2>${t('week')}</h2>
+    <div class="label">${t('weekFocus')}</div>
+    <input type="text" class="focus-input" data-path="${p}.focus" value="${esc(w.focus)}" placeholder="${t('onePhrase')}">
+    <div class="label">${t('upToThree')}</div>
     ${w.goals.map((g, i) => `
       <div class="row ${g.done ? 'done' : ''}">
         <input type="checkbox" data-path="${p}.goals.${i}.done" ${g.done ? 'checked' : ''} data-rerender>
-        <input type="text" data-path="${p}.goals.${i}.t" value="${esc(g.t)}" placeholder="Результат ${i + 1}">
+        <input type="text" data-path="${p}.goals.${i}.t" value="${esc(g.t)}" placeholder="${t('result')} ${i + 1}">
       </div>`).join('')}
     <div class="stat" id="stat" style="margin-top:8px"></div>
     <details>
-      <summary>Недельный обзор</summary>
-      ${WEEK_REVIEW.map(([f, l]) => `<div class="label">${l}</div><textarea data-path="${p}.review.${f}" rows="2">${esc(w.review[f])}</textarea>`).join('')}
+      <summary>${t('weekReview')}</summary>
+      ${WEEK_REVIEW_KEYS.map((f, i) => `<div class="label">${t('wr')[i]}</div><textarea data-path="${p}.review.${f}" rows="2">${esc(w.review[f])}</textarea>`).join('')}
     </details>`;
   updateStat();
 }
 
 function renderDeadlines() {
-  const t = todayKey();
-  const list = [...S.deadlines].map((d, i) => ({ ...d, i })).sort((a, b) => a.date.localeCompare(b.date));
+  const today = todayKey();
+  const list = S.deadlines.map((d, i) => ({ ...d, i })).sort((a, b) => a.date.localeCompare(b.date));
   document.getElementById('deadlines').innerHTML = `
-    <h2>Сроки</h2>
-    ${list.length ? '' : '<div class="stat">Подтверждённых сроков нет.</div>'}
+    <h2>${t('deadlines')}</h2>
+    ${list.length ? '' : `<div class="stat">${t('noDeadlines')}</div>`}
     ${list.map(d => {
-      const past = (d.end || d.date) < t;
-      const left = daysBetween(t, d.date);
-      const when = past ? 'прошло' : left <= 0 ? 'сейчас' : left === 1 ? 'завтра' : `через ${left} дн.`;
+      const past = (d.end || d.date) < today, left = daysBetween(today, d.date);
+      const when = past ? t('past') : left <= 0 ? t('now') : left === 1 ? t('tomorrow') : t('inDays', { n: left });
       const range = d.end && d.end !== d.date ? `${fmt(d.date)}–${fmt(d.end)}` : fmt(d.date);
       return `<div class="deadline ${past ? 'past' : ''}">
         <span class="when">${when}</span>
         <span class="title">${esc(d.title)} <span class="stat">· ${range}</span></span>
-        <button class="ghost" data-act="del-deadline" data-i="${d.i}" title="Удалить">×</button>
+        <button class="ghost" data-act="del-deadline" data-i="${d.i}" title="${t('del')}">×</button>
       </div>`;
     }).join('')}
     <div class="add-deadline">
-      <input type="date" id="dlDate" aria-label="Дата">
-      <input type="text" id="dlTitle" placeholder="Новый срок (только подтверждённый)">
+      <input type="date" id="dlDate" aria-label="Date">
+      <input type="text" id="dlTitle" placeholder="${t('newDeadline')}">
       <button data-act="add-deadline">+</button>
     </div>`;
 }
 
 function renderDays() {
-  const t = todayKey();
-  document.getElementById('days').innerHTML = DAY_NAMES.map((name, i) => {
+  const today = todayKey();
+  document.getElementById('days').innerHTML = [0, 1, 2, 3, 4, 5, 6].map(i => {
     const k = addDays(weekStart, i);
-    return `<article class="day ${k === t ? 'today' : ''}" data-day="${k}">${dayHTML(k, name)}</article>`;
+    return `<article class="day ${k === today ? 'today' : ''}" data-day="${k}">${dayHTML(k)}</article>`;
   }).join('');
 }
 
-function dayHTML(k, name) {
+function dayHTML(k) {
   const d = day(k), p = `days.${k}`, max = maxTasks(d);
   return `
     <div class="day-head">
-      <b>${name}</b><span class="date">${fmt(k)}</span>
-      ${k === todayKey() ? '<span class="badge">сегодня</span>' : ''}
-      <label class="light-toggle row" title="Облегчённый план: одно главное дело и отдых">
-        <input type="checkbox" data-path="${p}.light" ${d.light ? 'checked' : ''} data-rerender> лёгкий день
+      <b>${weekday(k)}</b><span class="date">${fmt(k)}</span>
+      ${k === todayKey() ? `<span class="badge">${t('today')}</span>` : ''}
+      <label class="light-toggle row" title="${t('lightTitle')}">
+        <input type="checkbox" data-path="${p}.light" ${d.light ? 'checked' : ''} data-rerender> ${t('lightDay')}
       </label>
     </div>
     ${deadlinesOn(k).map(x => `<span class="chip">${esc(x.title)}</span>`).join('')}
-    ${d.light ? '<div class="light-note">Минимальный план: одно главное действие и время на восстановление.</div>' : ''}
-    <div class="label">Главный фокус</div>
-    <input type="text" data-path="${p}.focus" value="${esc(d.focus)}" placeholder="Одна короткая фраза">
-    <div class="label">План · ${d.tasks.length}/${max}</div>
+    ${d.light ? `<div class="light-note">${t('lightNote')}</div>` : ''}
+    <div class="label">${t('focus')}</div>
+    <input type="text" data-path="${p}.focus" value="${esc(d.focus)}" placeholder="${t('onePhrase')}">
+    <div class="label">${t('plan')} · ${d.tasks.length}/${max}</div>
     ${d.tasks.map((x, i) => `
-      <div class="row ${x.done ? 'done' : ''}">
+      <div class="row task ${x.done ? 'done' : ''}">
         <input type="checkbox" data-path="${p}.tasks.${i}.done" ${x.done ? 'checked' : ''} data-rerender>
-        <input type="text" data-path="${p}.tasks.${i}.t" value="${esc(x.t)}" placeholder="Конкретный результат и ~длительность">
-        <button class="ghost" data-act="move-task" data-day="${k}" data-i="${i}" title="Перенести на завтра">→</button>
-        <button class="ghost" data-act="del-task" data-day="${k}" data-i="${i}" title="Удалить">×</button>
+        <input type="text" data-path="${p}.tasks.${i}.t" value="${esc(x.t)}" placeholder="${t('taskPh')}">
+        <button class="ghost" data-act="move-task" data-day="${k}" data-i="${i}" title="${t('moveTomorrow')}">→</button>
+        <button class="ghost" data-act="del-task" data-day="${k}" data-i="${i}" title="${t('del')}">×</button>
       </div>`).join('')}
-    <div><button class="ghost" data-act="add-task" data-day="${k}" ${d.tasks.length >= max ? 'disabled' : ''}>+ задача</button></div>
-    <div class="label">Не забыть</div>
-    <input type="text" data-path="${p}.note" value="${esc(d.note)}" placeholder="Дорога, еда, отдых, документы…">
-    <div class="label">Забота о себе <span style="text-transform:none;letter-spacing:0">— по желанию</span></div>
+    <div><button class="ghost" data-act="add-task" data-day="${k}" ${d.tasks.length >= max ? 'disabled' : ''}>${t('addTask')}</button></div>
+    <div class="label">${t('notForget')}</div>
+    <input type="text" data-path="${p}.note" value="${esc(d.note)}" placeholder="${t('notForgetPh')}">
+    <div class="label">${t('selfCare')} <span class="plain">— ${t('optional')}</span></div>
     <div class="habits">
-      ${HABITS.map(([f, l]) => `<label class="habit"><input type="checkbox" data-path="${p}.habits.${f}" ${d.habits[f] ? 'checked' : ''}> ${l}</label>`).join('')}
+      ${HABIT_KEYS.map((f, i) => `<label class="habit"><input type="checkbox" data-path="${p}.habits.${f}" ${d.habits[f] ? 'checked' : ''}> ${t('habits')[i]}</label>`).join('')}
     </div>
     <span class="spacer"></span>
     <details ${Object.values(d.review).some(Boolean) ? 'open' : ''}>
-      <summary>Вечерний отчёт</summary>
-      ${REVIEW.map(([f, l]) => `<div class="label">${l}</div><textarea data-path="${p}.review.${f}" rows="1">${esc(d.review[f])}</textarea>`).join('')}
+      <summary>${t('evening')}</summary>
+      ${REVIEW_KEYS.map((f, i) => `<div class="label">${t('review')[i]}</div><textarea data-path="${p}.review.${f}" rows="1">${esc(d.review[f])}</textarea>`).join('')}
     </details>`;
 }
 
 function rerenderDay(k) {
   const el = document.querySelector(`.day[data-day="${k}"]`);
-  if (el) el.innerHTML = dayHTML(k, DAY_NAMES[daysBetween(weekStart, k)]);
+  if (el) el.innerHTML = dayHTML(k);
   updateStat();
 }
 
@@ -262,10 +617,9 @@ function updateStat() {
   if (!el) return;
   let all = 0, done = 0;
   for (let i = 0; i < 7; i++) for (const x of day(addDays(weekStart, i)).tasks) if (x.t.trim()) { all++; if (x.done) done++; }
-  el.textContent = all ? `Задач в днях недели: отмечено ${done} из ${all}.` : '';
+  el.textContent = all ? t('stat', { d: done, a: all }) : '';
 }
 
-// ---------- edits ----------
 function setPath(path, value) {
   const parts = path.split('.');
   let o = S;
@@ -273,52 +627,79 @@ function setPath(path, value) {
   o[parts.at(-1)] = value;
 }
 
-function onEdit(e) {
+// ================= events =================
+document.addEventListener('input', e => {
   const el = e.target, path = el.dataset.path;
-  if (!path) return;
+  if (!path || !S) return;
   setPath(path, el.type === 'checkbox' ? el.checked : el.value);
   save();
-  if (el.hasAttribute('data-rerender')) {
-    if (path.startsWith('days.')) rerenderDay(path.split('.')[1]); else renderWeek();
-  } else updateStat();
-}
-document.addEventListener('input', onEdit);
+  if (el.hasAttribute('data-rerender')) path.startsWith('days.') ? rerenderDay(path.split('.')[1]) : renderWeek();
+  else updateStat();
+});
+
+document.addEventListener('change', e => { if (e.target.dataset.pref) setPref(e.target.dataset.pref, e.target.value); });
+
+document.addEventListener('submit', e => {
+  const form = e.target.closest('[data-form]');
+  if (!form) return;
+  e.preventDefault();
+  onAuthSubmit(form);
+});
 
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
-  if (!b) return;
-  const k = b.dataset.day, i = +b.dataset.i;
+  if (!b) {
+    if (showSettings && !e.target.closest('.pop')) { showSettings = false; me ? renderApp() : renderAuth(); }
+    return;
+  }
+  const k = b.dataset.day, i = +b.dataset.i, id = b.dataset.id;
   switch (b.dataset.act) {
-    case 'prev': weekStart = addDays(weekStart, -7); render(); break;
-    case 'next': weekStart = addDays(weekStart, 7); render(); break;
-    case 'today': weekStart = mondayOf(todayKey()); render(); break;
+    // settings + auth
+    case 'settings': showSettings = !showSettings; me ? renderApp() : renderAuth(); break;
+    case 'theme': setPref('theme', id); break;
+    case 'mode': setPref('mode', id); break;
+    case 'pick': authPick = id; authView = 'login'; authError = ''; renderAuth(); break;
+    case 'to-create': authView = 'create'; authError = ''; renderAuth(); break;
+    case 'to-list': authView = 'list'; authError = ''; renderAuth(); break;
+    case 'logout': signOut(); break;
+    case 'del-profile':
+      if (confirm(t('confirmDelProfile', { n: me.name }))) {
+        saveUsers(users().filter(u => u.id !== me.id));
+        localStorage.removeItem('plos-data:' + me.id);
+        signOut();
+      }
+      break;
+    // planner
+    case 'prev': weekStart = addDays(weekStart, -7); renderApp(); break;
+    case 'next': weekStart = addDays(weekStart, 7); renderApp(); break;
+    case 'today': weekStart = mondayOf(todayKey()); renderApp(); break;
     case 'add-task': {
       const d = day(k);
       if (d.tasks.length >= maxTasks(d)) return;
       d.tasks.push({ t: '', done: false }); save(); rerenderDay(k);
-      [...document.querySelectorAll(`.day[data-day="${k}"] .row input[type=text]`)].at(-1)?.focus();
+      [...document.querySelectorAll(`.day[data-day="${k}"] .task input[type=text]`)].at(-1)?.focus();
       break;
     }
     case 'del-task': day(k).tasks.splice(i, 1); save(); rerenderDay(k); break;
     case 'move-task': {
       const to = addDays(k, 1), d = day(to);
-      if (d.tasks.length >= maxTasks(d)) { alert(`На ${fmt(to)} уже ${d.tasks.length} из ${maxTasks(d)} задач. Сначала освободи место.`); return; }
+      if (d.tasks.length >= maxTasks(d)) { alert(t('dayFull', { date: fmt(to), n: d.tasks.length, m: maxTasks(d) })); return; }
       d.tasks.push(day(k).tasks.splice(i, 1)[0]); save();
-      if (daysBetween(weekStart, to) <= 6) { rerenderDay(k); rerenderDay(to); } else rerenderDay(k);
+      rerenderDay(k); if (daysBetween(weekStart, to) <= 6) rerenderDay(to);
       break;
     }
     case 'add-deadline': {
       const date = document.getElementById('dlDate').value, title = document.getElementById('dlTitle').value.trim();
       if (!date || !title) return;
-      S.deadlines.push({ date, title }); save(); render(); break;
+      S.deadlines.push({ date, title }); save(); renderApp(); break;
     }
     case 'del-deadline':
-      if (confirm(`Удалить срок «${S.deadlines[i].title}»?`)) { S.deadlines.splice(i, 1); save(); render(); }
+      if (confirm(t('confirmDelDeadline', { t: S.deadlines[i].title }))) { S.deadlines.splice(i, 1); save(); renderApp(); }
       break;
     case 'export': {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' }));
-      a.download = `personal-life-os-${todayKey()}.json`; a.click(); URL.revokeObjectURL(a.href);
+      a.download = `personal-life-os-${me.name}-${todayKey()}.json`; a.click(); URL.revokeObjectURL(a.href);
       break;
     }
     case 'import': document.getElementById('importFile').click(); break;
@@ -326,21 +707,32 @@ document.addEventListener('click', e => {
 });
 
 document.getElementById('importFile').addEventListener('change', async e => {
-  const f = e.target.files[0]; if (!f) return;
+  const f = e.target.files[0]; if (!f || !me) return;
   try {
     const data = JSON.parse(await f.text());
     if (!data.days || !data.weeks) throw new Error();
-    if (confirm('Заменить текущие данные данными из файла?')) { S = Object.assign({ deadlines: [] }, data); save(); render(); }
-  } catch { alert('Не получилось прочитать файл.'); }
+    if (confirm(t('importConfirm'))) { S = Object.assign({ deadlines: [] }, data); save(); renderApp(); }
+  } catch { alert(t('importFail')); }
   e.target.value = '';
 });
 
 window.addEventListener('hashchange', () => {
   const h = location.hash.slice(1);
-  if (/^\d{4}-\d{2}-\d{2}$/.test(h) && mondayOf(h) !== weekStart) { weekStart = mondayOf(h); render(); }
+  if (me && isKey(h) && mondayOf(h) !== weekStart) { weekStart = mondayOf(h); renderApp(); }
 });
 
-render();
+// ================= boot =================
+applyPrefs();
+const resumeId = localStorage.getItem('plos-remember') || sessionStorage.getItem('plos-session');
+const resume = users().find(u => u.id === resumeId);
+if (resume) {
+  const hashWeek = location.hash.slice(1);
+  signIn(resume, localStorage.getItem('plos-remember') === resume.id);
+  if (isKey(hashWeek)) { weekStart = mondayOf(hashWeek); renderApp(); }
+} else {
+  document.getElementById('auth').hidden = false;
+  renderAuth();
+}
 </script>
 </body>
 </html>
